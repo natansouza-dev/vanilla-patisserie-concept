@@ -141,3 +141,31 @@
     ok.hidden = false;
   });
 })();
+
+// Opening hours: highlight today and show "Open now" using London time
+(() => {
+  const HOURS = { 0: [10, 20], 1: [9, 21], 2: [9, 21], 3: [9, 21], 4: [9, 21], 5: [9, 21], 6: [9, 21] };
+  const DAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  let parts;
+  try {
+    parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+      .formatToParts(new Date()).reduce((acc, p) => ({ ...acc, [p.type]: p.value }), {});
+  } catch { return; }
+  const day = DAYS[parts.weekday];
+  if (day === undefined) return;
+  const now = Number(parts.hour) + Number(parts.minute) / 60;
+  const [open, close] = HOURS[day];
+  const isOpen = now >= open && now < close;
+  const pad = (h) => `${h}:00`;
+  let text;
+  if (isOpen) text = `Open now · until ${pad(close)}`;
+  else if (now < open) text = `Closed · opens today at ${pad(open)}`;
+  else text = `Closed · opens tomorrow at ${pad(HOURS[(day + 1) % 7][0])}`;
+
+  document.querySelectorAll('[data-open-status]').forEach((el) => {
+    el.hidden = false;
+    el.classList.toggle('is-closed', !isOpen);
+    el.querySelector('[data-open-text]').textContent = text;
+  });
+  document.querySelector(`.hours-list li[data-day="${day}"]`)?.classList.add('today');
+})();

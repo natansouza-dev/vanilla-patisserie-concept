@@ -23,7 +23,7 @@
 
   <header class="site-header">
     <nav class="nav container" aria-label="Main">
-      <a href="#top" class="logo" aria-label="Vanilla Patisserie, home">vanilla<span>patisserie</span></a>
+      <a href="#top" class="logo logo-img" aria-label="Vanilla Patisserie, home"><img src="img/logo.png" alt="Vanilla Patisseries" width="400" height="412"></a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links"><span class="sr-only">Open menu</span><span></span><span></span></button>
       <ul class="nav-links" id="nav-links">
         <li><a href="#creations">Creations</a></li>
@@ -40,6 +40,7 @@
     <section class="hero container" id="top">
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot"></span> Handmade in Roehampton, London</p>
+        <p class="open-pill" data-open-status hidden><span class="pulse"></span><span data-open-text></span></p>
         <h1>Little works of art <em>you can eat.</em></h1>
         <p class="lead">Macarons, cakesicles, cheesecakes and dessert tables, made by hand for birthdays, weddings and every sweet moment in between.</p>
         <div class="hero-actions">
@@ -202,16 +203,31 @@
             <li><span>Email</span><a href="mailto:info@vanillafood.co.uk">info@vanillafood.co.uk</a></li>
             <li><span>Instagram</span><a href="https://www.instagram.com/vanilla.patisseriee/" rel="noopener">@vanilla.patisseriee</a></li>
           </ul>
-          <p class="note">Open from 9 AM. In store you'll also find Turkish and Arabic baklava, nuts and dried fruits.</p>
+          <p class="note">In store you'll also find Turkish and Arabic baklava, nuts and dried fruits.</p>
         </div>
-        <div class="map reveal"><iframe title="Map: 1 Vale Parade, London SW15 3PS" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=1+Vale+Parade,+London+SW15+3PS&amp;output=embed"></iframe></div>
+        <div class="visit-side reveal">
+          <img class="visit-logo" src="img/logo.png" alt="" width="400" height="412" loading="lazy">
+          <div class="hours">
+            <div class="hours-head"><h3>Opening hours</h3><span class="open-badge" data-open-status hidden><span class="pulse"></span><span data-open-text></span></span></div>
+            <ul class="hours-list">
+              <li data-day="1"><span>Monday</span><span>9:00 – 21:00</span></li>
+              <li data-day="2"><span>Tuesday</span><span>9:00 – 21:00</span></li>
+              <li data-day="3"><span>Wednesday</span><span>9:00 – 21:00</span></li>
+              <li data-day="4"><span>Thursday</span><span>9:00 – 21:00</span></li>
+              <li data-day="5"><span>Friday</span><span>9:00 – 21:00</span></li>
+              <li data-day="6"><span>Saturday</span><span>9:00 – 21:00</span></li>
+              <li data-day="0"><span>Sunday</span><span>10:00 – 20:00</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="map map-wide reveal"><iframe title="Map: 1 Vale Parade, London SW15 3PS" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=1+Vale+Parade,+London+SW15+3PS&amp;output=embed"></iframe></div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span class="logo">vanilla<span>patisserie</span></span>
+      <img class="footer-logo" src="img/logo.png" alt="Vanilla Patisseries" width="400" height="412" loading="lazy">
       <p>Concept redesign by <a href="https://github.com/natansouza-dev">Natan Souza</a>. Photos from Vanilla Patisserie's public Instagram, used only for this proposal. Not affiliated with Vanilla Patisserie.</p>
     </div>
   </footer>
