@@ -296,6 +296,58 @@
   favPanel.querySelector(".fav-close").addEventListener("click", () => { favPanel.hidden = true; favPill.setAttribute("aria-expanded", "false"); });
   renderFavs();
 
+  // ---- Likes on photos ----------------------------------------------------
+  // Demo store: counts live in this browser. To show likes from every visitor,
+  // set LIKES_API to a small endpoint (GET /likes -> {src: count}, POST /likes {src, delta}).
+  const LIKES_API = "";
+  const LIKES_KEY = "vanilla-likes";
+  const likeStore = {
+    counts: {},
+    mine: new Set(),
+    async load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LIKES_KEY)) || {};
+        this.counts = saved.counts || {};
+        this.mine = new Set(saved.mine || []);
+      } catch { /* storage unavailable */ }
+      if (LIKES_API) {
+        try { this.counts = await (await fetch(LIKES_API)).json(); } catch { /* keep local counts */ }
+      }
+    },
+    save() { try { localStorage.setItem(LIKES_KEY, JSON.stringify({ counts: this.counts, mine: [...this.mine] })); } catch { /* ignore */ } },
+    toggle(src) {
+      const liked = this.mine.has(src);
+      const delta = liked ? -1 : 1;
+      liked ? this.mine.delete(src) : this.mine.add(src);
+      this.counts[src] = Math.max(0, (this.counts[src] || 0) + delta);
+      this.save();
+      if (LIKES_API) fetch(LIKES_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ src, delta }) }).catch(() => {});
+      return !liked;
+    },
+  };
+  const lbLike = document.getElementById("lb-like");
+  const lbCount = document.getElementById("lb-like-count");
+  const lbBurst = document.getElementById("lb-burst");
+  const syncLike = () => {
+    const src = items[current].getAttribute("src");
+    const n = likeStore.counts[src] || 0;
+    const liked = likeStore.mine.has(src);
+    lbLike.setAttribute("aria-pressed", String(liked));
+    lbCount.textContent = n;
+    lbLike.setAttribute("aria-label", `${liked ? "Unlike" : "Love"} this photo, ${n} ${n === 1 ? "like" : "likes"}`);
+  };
+  const doLike = () => {
+    const liked = likeStore.toggle(items[current].getAttribute("src"));
+    lbLike.classList.remove("pop"); void lbLike.offsetWidth; lbLike.classList.add("pop");
+    if (liked) { lbBurst.classList.remove("show"); void lbBurst.offsetWidth; lbBurst.classList.add("show"); }
+    syncLike();
+  };
+  lbLike.addEventListener("click", doLike);
+  // Double-click on the photo also likes it, like on social apps
+  lbImg.addEventListener("dblclick", () => { if (!likeStore.mine.has(items[current].getAttribute("src"))) doLike(); });
+  new MutationObserver(syncLike).observe(lbImg, { attributes: true, attributeFilter: ["src"] });
+  likeStore.load().then(() => { if (dlg.open) syncLike(); });
+
   // ---- Order form ----------------------------------------------------------
   const form = document.getElementById("order-form");
   const t = new Date();
