@@ -43,50 +43,141 @@
     if (match) select.value = match.value || match.text;
   }));
 
-  // ---- Gift box ------------------------------------------------------------
+  // ---- Sweet box ----------------------------------------------------------
+  const card = document.getElementById("box-card");
   const box = document.getElementById("box");
   const countEl = document.getElementById("box-count");
+  const progress = document.getElementById("box-progress");
   const listEl = document.getElementById("box-list");
   const sendBtn = document.getElementById("box-send");
+  const tagPanel = document.getElementById("tag-panel");
+  const confetti = document.getElementById("confetti");
+  const steps = document.querySelectorAll(".gift-steps li");
+  const treats = [...document.querySelectorAll(".treat")];
   let size = 6;
-  let pieces = [];
+  let pieces = []; // ordered list of { item, img, pos }
+  let wasFull = false;
 
-  const render = () => {
+  const counts = () => pieces.reduce((acc, { item }) => ((acc[item] = (acc[item] || 0) + 1), acc), {});
+
+  const setStep = (n) => steps.forEach((li) => {
+    const s = Number(li.dataset.step);
+    li.classList.toggle("is-active", s === n);
+    li.classList.toggle("is-done", s < n);
+  });
+
+  const burst = () => {
+    if (reduceMotion) return;
+    const colors = ["#d9748f", "#e7c77e", "#c58a4a", "#f2c7d3", "#3a2419"];
+    confetti.innerHTML = "";
+    for (let i = 0; i < 36; i++) {
+      const c = document.createElement("i");
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 120 + Math.random() * 160;
+      c.style.left = `${45 + Math.random() * 10}%`;
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty("--x", `${Math.cos(angle) * dist}px`);
+      c.style.setProperty("--y", `${Math.sin(angle) * dist - 60}px`);
+      c.style.setProperty("--r", `${Math.random() * 720 - 360}deg`);
+      confetti.appendChild(c);
+    }
+    setTimeout(() => (confetti.innerHTML = ""), 1400);
+  };
+
+  const updateMail = () => {
+    const to = document.getElementById("tag-to").value.trim();
+    const msg = document.getElementById("tag-msg").value.trim();
+    const lines = Object.entries(counts()).map(([item, n]) => `- ${n} x ${item}`).join("\n");
+    const body = `Hello Vanilla Patisserie,\n\nI'd like a sweet box of ${size} pieces:\n${lines}\n` +
+      (to ? `\nIt's a gift for: ${to}` : "") + (msg ? `\nCard message: "${msg}"` : "") +
+      "\n\nCould you let me know the price and when I can collect it?\n\nThank you!";
+    sendBtn.href = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent(`Sweet box of ${size}`)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const render = (justAdded = -1) => {
+    const full = pieces.length === size;
     box.style.setProperty("--cols", size === 12 ? 4 : 3);
     box.innerHTML = "";
     for (let i = 0; i < size; i++) {
-      const slot = document.createElement("div");
-      slot.className = "slot";
       const p = pieces[i];
+      const slot = document.createElement(p ? "button" : "div");
+      slot.className = "slot" + (p ? " filled" : "");
+      slot.dataset.n = i + 1;
       if (p) {
-        const piece = document.createElement("div");
+        slot.type = "button";
+        slot.setAttribute("aria-label", `Remove ${p.item}`);
+        slot.dataset.index = i;
+        const piece = document.createElement("span");
         piece.className = "piece";
         piece.style.backgroundImage = `url(${p.img})`;
         piece.style.backgroundPosition = p.pos;
-        piece.title = p.item;
+        if (i !== justAdded) piece.style.animation = "none";
         slot.appendChild(piece);
       }
       box.appendChild(slot);
     }
-    countEl.textContent = pieces.length === size ? `Your box is full: ${size} of ${size}` : `${pieces.length} of ${size}`;
-    const counts = pieces.reduce((acc, { item }) => ((acc[item] = (acc[item] || 0) + 1), acc), {});
-    listEl.innerHTML = Object.entries(counts).map(([item, n]) => `<li>${n} &times; ${item}</li>`).join("");
-    sendBtn.setAttribute("aria-disabled", String(!pieces.length));
-    const body = `Hello Vanilla Patisserie,\n\nI'd like a gift box of ${size} pieces:\n` +
-      Object.entries(counts).map(([item, n]) => `- ${n} x ${item}`).join("\n") +
-      "\n\nCould you let me know the price and when I can collect it?\n\nThank you!";
-    sendBtn.href = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent("Gift box request")}&body=${encodeURIComponent(body)}`;
+    const c = counts();
+    treats.forEach((t) => {
+      const n = c[t.dataset.item] || 0;
+      t.querySelector(".treat-qty").textContent = n;
+      t.classList.toggle("has-qty", n > 0);
+      t.querySelector(".minus").disabled = n === 0;
+      t.querySelector(".plus").disabled = full;
+    });
+    const left = size - pieces.length;
+    countEl.textContent = full ? `Full: ${size} of ${size}` : `${pieces.length} of ${size} · ${left} to go`;
+    progress.style.width = `${(pieces.length / size) * 100}%`;
+    listEl.innerHTML = Object.entries(c).map(([item, n]) => `<li>${n} &times; ${item}</li>`).join("");
+    setStep(full ? 3 : pieces.length ? 2 : 1);
+    if (full && !wasFull) {
+      card.classList.add("is-closed");
+      tagPanel.hidden = false;
+      burst();
+      updateMail();
+    } else if (!full) {
+      card.classList.remove("is-closed");
+      tagPanel.hidden = true;
+    }
+    wasFull = full;
+    box.dispatchEvent(new Event("render"));
   };
+
   document.querySelectorAll('input[name="size"]').forEach((r) => r.addEventListener("change", () => {
     size = Number(r.value); pieces = pieces.slice(0, size); render();
   }));
-  document.getElementById("picker").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b || pieces.length >= size) return;
-    pieces.push({ item: b.dataset.item, img: b.dataset.img, pos: b.dataset.pos });
+  document.getElementById("treats").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const t = btn.closest(".treat");
+    if (btn.classList.contains("plus") && pieces.length < size) {
+      pieces.push({ item: t.dataset.item, img: t.dataset.img, pos: t.dataset.pos });
+      render(pieces.length - 1);
+    } else if (btn.classList.contains("minus")) {
+      const idx = pieces.map((p) => p.item).lastIndexOf(t.dataset.item);
+      if (idx > -1) { pieces.splice(idx, 1); render(); }
+    }
+  });
+  box.addEventListener("click", (e) => {
+    const slot = e.target.closest(".slot.filled");
+    if (!slot) return;
+    pieces.splice(Number(slot.dataset.index), 1);
     render();
   });
   document.getElementById("box-clear").addEventListener("click", () => { pieces = []; render(); });
+  document.getElementById("box-open").addEventListener("click", () => {
+    pieces.pop(); render();
+  });
+  // Mobile shortcut: show while the treats are on screen but the box is not
+  const pill = document.getElementById("box-pill");
+  const pillText = document.getElementById("box-pill-text");
+  let treatsVisible = false, boxVisible = false;
+  const syncPill = () => { pill.hidden = !(treatsVisible && !boxVisible && pieces.length > 0); pillText.textContent = `${pieces.length} of ${size}`; };
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => { treatsVisible = e.isIntersecting; syncPill(); }).observe(document.getElementById("treats"));
+    new IntersectionObserver(([e]) => { boxVisible = e.isIntersecting; syncPill(); }, { threshold: 0.25 }).observe(card);
+  }
+  box.addEventListener("render", syncPill);
+  ["tag-to", "tag-msg"].forEach((id) => document.getElementById(id).addEventListener("input", updateMail));
   render();
 
   // ---- Lightbox ------------------------------------------------------------

@@ -5,9 +5,9 @@ A concept website for Vanilla Patisserie (Roehampton, London), built as a propos
 Live preview: https://natansouza-dev.github.io/vanilla-patisserie-concept/
 
 ## What it shows
-- Photo-led hero and creations grid using the shop's own Instagram photos (lightly retouched: sharpening, contrast and colour).
+- Photo-led hero and sweets grid using photos from the shop's public listings (cropped to remove overlays and logos, then lightly retouched: denoise, sharpening, contrast and colour).
 - Dessert tables section for birthdays, showers and events.
-- Interactive gift box builder (6, 9 or 12 pieces) that sends the selection by email.
+- Sweet box builder (6, 9 or 12 pieces): add treats, the box closes with a ribbon, add a gift note and send the list to the shop by email.
 - Gallery with an accessible lightbox (keyboard, arrows, Esc).
 - Order form with validation, map and contact details.
 
@@ -15,4 +15,4 @@ Live preview: https://natansouza-dev.github.io/vanilla-patisserie-concept/
 Plain HTML, CSS and JavaScript. No build step, mobile-first, accessible (skip link, focus styles, reduced motion), `noindex` because it is a proposal.
 
 ## Credits
-Photos belong to Vanilla Patisserie and are used only for this proposal.
+Photos belong to Vanilla Patisserie and the people who posted them, and are used only for this proposal.
