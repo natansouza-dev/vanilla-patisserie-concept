@@ -240,34 +240,11 @@
     if (e.key === "ArrowLeft") show(current - 1);
   });
 
-  // ---- Favourites (hearts on gallery photos, saved in this browser) -------
-  const FAV_KEY = "vanilla-favourites";
+  // ---- Hearts on gallery photos (like Instagram's "love") -----------------
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
-  let favs = [];
   let toggleLove = () => {}; // set in the likes block below: one action for every heart
-  try { favs = JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { favs = []; }
-  const favPill = document.getElementById("fav-pill");
-  const favPanel = document.getElementById("fav-panel");
-  const favList = document.getElementById("fav-list");
-  const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch { /* private mode */ } };
   const hearts = [];
-  const renderFavs = () => {
-    document.getElementById("fav-count").textContent = favs.length;
-    favPill.hidden = favs.length === 0;
-    if (!favs.length) { favPanel.hidden = true; favPill.setAttribute("aria-expanded", "false"); }
-    hearts.forEach(({ btn, src }) => btn.setAttribute("aria-pressed", String(favs.some((f) => f.src === src))));
-    favList.innerHTML = "";
-    favs.forEach((f, i) => {
-      const li = document.createElement("li");
-      li.innerHTML = `<img src="${f.src}" alt=""><span></span><button type="button" aria-label="Remove">&times;</button>`;
-      li.querySelector("span").textContent = f.alt;
-      li.querySelector("button").addEventListener("click", () => toggleLove(f.src, f.alt));
-      favList.appendChild(li);
-    });
-    const body = "Hello Vanilla Patisserie,\n\nI saw these on your website and I'm interested:\n" +
-      favs.map((f) => `- ${f.alt}`).join("\n") + "\n\nCould you tell me more about prices and availability?\n\nThank you!";
-    document.getElementById("fav-send").href = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent("Question about your cakes")}&body=${encodeURIComponent(body)}`;
-  };
+  let renderHearts = () => {};
   document.querySelectorAll(".m-item").forEach((item) => {
     const img = item.querySelector("img");
     const src = img.getAttribute("src");
@@ -278,22 +255,14 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "heart";
-    btn.setAttribute("aria-label", `Save ${img.alt} to favourites`);
-    btn.innerHTML = HEART;
+    btn.innerHTML = `${HEART}<span class="heart-count">0</span>`;
     btn.addEventListener("click", () => {
       btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
-      toggleLove(src, img.alt);
+      toggleLove(src);
     });
     wrap.appendChild(btn);
-    hearts.push({ btn, src });
+    hearts.push({ btn, src, alt: img.alt });
   });
-  favPill.addEventListener("click", () => {
-    const open = favPanel.hidden;
-    favPanel.hidden = !open;
-    favPill.setAttribute("aria-expanded", String(open));
-  });
-  favPanel.querySelector(".fav-close").addEventListener("click", () => { favPanel.hidden = true; favPill.setAttribute("aria-expanded", "false"); });
-  renderFavs();
 
   // ---- Likes on photos ----------------------------------------------------
   // Demo store: counts live in this browser. To show likes from every visitor,
@@ -335,13 +304,16 @@
     lbCount.textContent = n;
     lbLike.setAttribute("aria-label", `${liked ? "Unlike" : "Love"} this photo, ${n} ${n === 1 ? "like" : "likes"}`);
   };
-  toggleLove = (src, alt) => {
+  renderHearts = () => hearts.forEach(({ btn, src, alt }) => {
+    const n = likeStore.counts[src] || 0;
+    const liked = likeStore.mine.has(src);
+    btn.setAttribute("aria-pressed", String(liked));
+    btn.querySelector(".heart-count").textContent = n;
+    btn.setAttribute("aria-label", `${liked ? "Unlike" : "Love"} ${alt}, ${n} ${n === 1 ? "like" : "likes"}`);
+  });
+  toggleLove = (src) => {
     const liked = likeStore.toggle(src);
-    const at = favs.findIndex((f) => f.src === src);
-    if (liked && at === -1) favs.push({ src, alt });
-    if (!liked && at > -1) favs.splice(at, 1);
-    saveFavs();
-    renderFavs();
+    renderHearts();
     if (dlg.open) syncLike();
     return liked;
   };
@@ -349,7 +321,7 @@
   lbBurst.addEventListener("animationend", clearBurst);
   const doLike = () => {
     const img = items[current];
-    const liked = toggleLove(img.getAttribute("src"), img.alt);
+    const liked = toggleLove(img.getAttribute("src"));
     lbLike.classList.remove("pop"); void lbLike.offsetWidth; lbLike.classList.add("pop");
     clearBurst();
     if (liked && !reduceMotion) { void lbBurst.offsetWidth; lbBurst.classList.add("show"); }
@@ -359,18 +331,7 @@
   lbImg.addEventListener("dblclick", () => { if (!likeStore.mine.has(items[current].getAttribute("src"))) doLike(); });
   new MutationObserver(() => { clearBurst(); syncLike(); }).observe(lbImg, { attributes: true, attributeFilter: ["src"] });
   dlg.addEventListener("close", clearBurst);
-  likeStore.load().then(() => {
-    // Saved favourites and likes are the same thing: keep both lists in step
-    favs.forEach(({ src }) => { if (!likeStore.mine.has(src)) { likeStore.mine.add(src); likeStore.counts[src] = (likeStore.counts[src] || 0) + 1; } });
-    [...likeStore.mine].forEach((src) => {
-      if (!favs.some((f) => f.src === src)) {
-        const img = items.find((i) => i.getAttribute("src") === src);
-        if (img) favs.push({ src, alt: img.alt }); else likeStore.mine.delete(src);
-      }
-    });
-    likeStore.save(); saveFavs(); renderFavs();
-    if (dlg.open) syncLike();
-  });
+  likeStore.load().then(() => { renderHearts(); if (dlg.open) syncLike(); });
 
   // ---- Order form ----------------------------------------------------------
   const form = document.getElementById("order-form");
