@@ -240,6 +240,62 @@
     if (e.key === "ArrowLeft") show(current - 1);
   });
 
+  // ---- Favourites (hearts on gallery photos, saved in this browser) -------
+  const FAV_KEY = "vanilla-favourites";
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
+  let favs = [];
+  try { favs = JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { favs = []; }
+  const favPill = document.getElementById("fav-pill");
+  const favPanel = document.getElementById("fav-panel");
+  const favList = document.getElementById("fav-list");
+  const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch { /* private mode */ } };
+  const hearts = [];
+  const renderFavs = () => {
+    document.getElementById("fav-count").textContent = favs.length;
+    favPill.hidden = favs.length === 0;
+    if (!favs.length) { favPanel.hidden = true; favPill.setAttribute("aria-expanded", "false"); }
+    hearts.forEach(({ btn, src }) => btn.setAttribute("aria-pressed", String(favs.some((f) => f.src === src))));
+    favList.innerHTML = "";
+    favs.forEach((f, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<img src="${f.src}" alt=""><span></span><button type="button" aria-label="Remove">&times;</button>`;
+      li.querySelector("span").textContent = f.alt;
+      li.querySelector("button").addEventListener("click", () => { favs.splice(i, 1); saveFavs(); renderFavs(); });
+      favList.appendChild(li);
+    });
+    const body = "Hello Vanilla Patisserie,\n\nI saw these on your website and I'm interested:\n" +
+      favs.map((f) => `- ${f.alt}`).join("\n") + "\n\nCould you tell me more about prices and availability?\n\nThank you!";
+    document.getElementById("fav-send").href = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent("Question about your cakes")}&body=${encodeURIComponent(body)}`;
+  };
+  document.querySelectorAll(".m-item").forEach((item) => {
+    const img = item.querySelector("img");
+    const src = img.getAttribute("src");
+    const wrap = document.createElement("div");
+    wrap.className = "m-wrap";
+    item.replaceWith(wrap);
+    wrap.appendChild(item);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "heart";
+    btn.setAttribute("aria-label", `Save ${img.alt} to favourites`);
+    btn.innerHTML = HEART;
+    btn.addEventListener("click", () => {
+      const at = favs.findIndex((f) => f.src === src);
+      if (at > -1) favs.splice(at, 1); else favs.push({ src, alt: img.alt });
+      btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
+      saveFavs(); renderFavs();
+    });
+    wrap.appendChild(btn);
+    hearts.push({ btn, src });
+  });
+  favPill.addEventListener("click", () => {
+    const open = favPanel.hidden;
+    favPanel.hidden = !open;
+    favPill.setAttribute("aria-expanded", String(open));
+  });
+  favPanel.querySelector(".fav-close").addEventListener("click", () => { favPanel.hidden = true; favPill.setAttribute("aria-expanded", "false"); });
+  renderFavs();
+
   // ---- Order form ----------------------------------------------------------
   const form = document.getElementById("order-form");
   const t = new Date();

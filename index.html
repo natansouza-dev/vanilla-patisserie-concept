@@ -28,6 +28,7 @@
       <ul class="nav-links" id="nav-links">
         <li><a href="#creations">Our sweets</a></li>
         <li><a href="#celebrations">Cakes</a></li>
+        <li><a href="#menu">Menu</a></li>
         <li><a href="#design">Design a cake</a></li>
         <li><a href="#gallery">Gallery</a></li>
         <li><a href="#order" class="btn btn-small">Order now</a></li>
@@ -82,6 +83,41 @@
         <a class="tile reveal" href="#order" data-occasion="Rolls and pastries"><img src="img/cream-rolls.jpg" alt="Coconut, caramel and cream rolls in the display" loading="lazy"><span class="tile-label"><b>Rolls and pastries</b><small>Sold by the kilo</small></span></a>
         <a class="tile reveal" href="#order" data-occasion="Kids' cakes"><img src="img/unicorn-cake.jpg" alt="Rainbow unicorn birthday cake" loading="lazy"><span class="tile-label"><b>Kids' cakes</b><small>Themes they will love</small></span></a>
         <a class="tile reveal" href="#order" data-occasion="Nuts and dried fruit"><img src="img/nuts-dried-fruit.jpg" alt="Almonds, cashews, walnuts and dried fruit on a wooden board" loading="lazy"><span class="tile-label"><b>Nuts and dried fruit</b><small>Gift trays too</small></span></a>
+      </div>
+    </section>
+
+
+    <!-- Counter menu: the full range from the shop's current site -->
+    <section class="menu-sec" id="menu">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">In our counter</p>
+          <h2>More than cake. <em>A whole counter of treats.</em></h2>
+          <p class="sub">Persian sweets, baklava, nuts and dried fruit, sold by the kilo or in gift trays. Ask in store for today's selection.</p>
+        </div>
+        <div class="menu-grid">
+          <article class="menu-card reveal">
+            <span class="menu-num">01</span>
+            <h3>Persian sweets</h3>
+            <ul><li>Cream puffs</li><li>Gisoo</li><li>Doshoosh</li><li>Pai nargil</li><li>Papion sharbati</li><li>Saghe aroos</li><li>Zaban</li><li>Keshmeshi</li><li>Yazdi cupcakes</li><li>Danish cake</li></ul>
+          </article>
+          <article class="menu-card reveal">
+            <span class="menu-num">02</span>
+            <h3>Baklava</h3>
+            <ul><li>Turkish baklava</li><li>Arabic baklava</li><li>Bird's nest baklava</li><li>Pistachio baklava</li></ul>
+            <p class="menu-note">Mixed trays for Eid, Nowruz and parties.</p>
+          </article>
+          <article class="menu-card reveal">
+            <span class="menu-num">03</span>
+            <h3>Nuts and seeds</h3>
+            <ul><li>Pistachios</li><li>Kernel pistachios</li><li>Almonds</li><li>Walnuts</li><li>Cashews</li><li>Raw and roasted hazelnuts</li><li>Mixed nuts</li><li>Pumpkin, sunflower and watermelon seeds</li></ul>
+          </article>
+          <article class="menu-card reveal">
+            <span class="menu-num">04</span>
+            <h3>Dried fruit</h3>
+            <ul><li>Dried apricots</li><li>Barberries (zereshk)</li><li>Black raisins (maviz)</li><li>Golden, green and brown sultanas</li></ul>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -200,7 +236,7 @@
         <div class="section-head reveal">
           <p class="eyebrow">Gallery</p>
           <h2>Straight from <em>our counter.</em></h2>
-          <p class="sub">Tap a photo to see it bigger.</p>
+          <p class="sub">Tap a photo to see it bigger. Tap the heart to save your favourites and ask us about them.</p>
         </div>
         <div class="masonry" id="masonry">
           <button class="m-item"><img src="img/shop-arches.jpg" alt="The shop on Vale Parade, with white and gold arches" loading="lazy"></button>
@@ -260,6 +296,7 @@
             <li><span>Shop</span><a href="tel:+442085469913">020 8546 9913</a></li>
             <li><span>Mobile</span><a href="tel:+447933939399">07933 939399</a></li>
             <li><span>Email</span><a href="mailto:info@vanillafood.co.uk">info@vanillafood.co.uk</a></li>
+            <li><span>Facebook</span><a href="https://www.facebook.com/Vanilla-patisserie-107834601589563" rel="noopener">Vanilla Patisserie</a></li>
           </ul>
           <p class="note">In store you'll also find Turkish and Arabic baklava, nuts and dried fruits.</p>
         </div>
@@ -281,6 +318,16 @@
         <div class="map map-wide reveal"><iframe title="Map: 1 Vale Parade, London SW15 3PS" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=1+Vale+Parade,+London+SW15+3PS&amp;output=embed"></iframe></div>
       </div>
     </section>
+    <!-- Saved favourites -->
+    <button class="fav-pill" id="fav-pill" type="button" aria-controls="fav-panel" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>
+      <span id="fav-count">0</span> saved
+    </button>
+    <aside class="fav-panel" id="fav-panel" hidden aria-label="Your favourites">
+      <div class="fav-head"><h3>Your favourites</h3><button type="button" class="fav-close" aria-label="Close">&times;</button></div>
+      <ul class="fav-list" id="fav-list"></ul>
+      <a class="btn btn-full" id="fav-send" href="#">Ask the shop about these</a>
+    </aside>
   </main>
 
   <footer class="site-footer">
