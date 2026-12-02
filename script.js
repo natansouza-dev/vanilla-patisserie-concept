@@ -43,6 +43,55 @@
     if (match) select.value = match.value || match.text;
   }));
 
+  // ---- Photo strip: moves on its own, and can be dragged/swiped faster ---
+  (() => {
+    const strip = document.querySelector(".strip");
+    const track = strip && strip.querySelector(".strip-track");
+    if (!strip || !track || reduceMotion) return;
+    strip.classList.add("js-drive");
+    const AUTO = 30; // px per second when nobody is touching it
+    let offset = 0, velocity = 0, dragging = false, lastX = 0, lastT = 0, moved = 0, prev = performance.now();
+    const half = () => track.scrollWidth / 2;
+    const wrap = () => { const h = half(); if (h) offset = ((offset % h) + h) % h; };
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      if (!dragging) {
+        offset += (AUTO + velocity) * dt;
+        velocity *= Math.pow(0.04, dt); // fling slows down smoothly
+        if (Math.abs(velocity) < 2) velocity = 0;
+      }
+      wrap();
+      track.style.transform = `translate3d(${-offset}px,0,0)`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    strip.addEventListener("pointerdown", (e) => {
+      dragging = true; moved = 0; lastX = e.clientX; lastT = performance.now(); velocity = 0;
+      strip.classList.add("dragging");
+      strip.setPointerCapture(e.pointerId);
+    });
+    strip.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const dx = e.clientX - lastX;
+      offset -= dx; moved += Math.abs(dx);
+      const inst = (-dx / Math.max(1, now - lastT)) * 1000;
+      velocity = velocity * 0.6 + inst * 0.4;
+      lastX = e.clientX; lastT = now;
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      strip.classList.remove("dragging");
+      velocity = Math.max(-3000, Math.min(3000, velocity - AUTO));
+    };
+    strip.addEventListener("pointerup", end);
+    strip.addEventListener("pointercancel", end);
+    // A drag should not count as a click on a photo
+    strip.addEventListener("click", (e) => { if (moved > 6) e.preventDefault(); }, true);
+  })();
+
   // ---- Cake designer -----------------------------------------------------
   const svg = document.getElementById("cake-svg");
   const dForm = document.getElementById("designer-form");

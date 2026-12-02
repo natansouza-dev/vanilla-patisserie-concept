@@ -12,18 +12,43 @@
   <link rel="preload" as="image" href="img/caramel-cake.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="concept-bar" role="note">
-    Concept redesign by <a href="https://github.com/natansouza-dev">Natan Souza</a>, made as a proposal. Not the official Vanilla Patisserie website.
-  </div>
+  <!-- Brand mark: vector redraw of the Vanilla Patisseries logo, sharp at any size -->
+  <svg class="sr-only" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gold-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c26e"/><stop offset=".45" stop-color="#c0902f"/><stop offset=".75" stop-color="#9a6d1f"/><stop offset="1" stop-color="#d2ab55"/></linearGradient>
+      <linearGradient id="gold-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".45" stop-color="#d4a94a"/><stop offset=".7" stop-color="#b8862c"/><stop offset="1" stop-color="#e7c77e"/></linearGradient>
+      <symbol id="brand" viewBox="0 0 300 250">
+        <g fill="none" stroke-width="3.2" stroke-linecap="round" style="stroke:var(--logo-gold, url(#gold-light))">
+          <path d="M141 14 Q170 9 199 14 L197 44 Q170 40 143 44 Z"/>
+          <path d="M128 50 Q170 44 212 50 L210 82 Q170 77 130 82 Z"/>
+          <path d="M112 88 Q170 81 228 88 L226 124"/>
+          <path d="M114 88 L114 112"/>
+          <path d="M96 128 Q190 112 272 136"/>
+        </g>
+        <g transform="translate(92 126)">
+          <g fill="#fff" stroke="#e0cfb2" stroke-width="1">
+            <ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(-10)"/><ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(62)"/><ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(134)"/><ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(206)"/><ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(278)"/>
+          </g>
+          <circle r="4.5" fill="#e2b545"/>
+          <g transform="translate(26 6) scale(.75)" fill="#fff" stroke="#e0cfb2" stroke-width="1">
+            <ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(20)"/><ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(92)"/><ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(164)"/><ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(236)"/><ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(308)"/>
+            <circle r="5" fill="#e2b545" stroke="none"/>
+          </g>
+        </g>
+        <text x="150" y="212" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="104" style="fill:var(--logo-gold, url(#gold-light))">Vanilla</text>
+        <text x="282" y="242" text-anchor="end" font-family="'DM Sans', sans-serif" font-weight="600" font-size="14" letter-spacing="4.5" style="fill:var(--logo-word, #9a6d1f)">PATISSERIES</text>
+      </symbol>
+    </defs>
+  </svg>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
     <nav class="nav container" aria-label="Main">
-      <a href="#top" class="logo logo-img" aria-label="Vanilla Patisserie, home"><img src="img/logo.png" alt="Vanilla Patisseries" width="400" height="412"></a>
+      <a href="#top" class="logo logo-img" aria-label="Vanilla Patisseries, home"><svg class="brand" viewBox="0 0 300 250" aria-hidden="true"><use href="#brand"/></svg></a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links"><span class="sr-only">Open menu</span><span></span><span></span></button>
       <ul class="nav-links" id="nav-links">
         <li><a href="#creations">Our sweets</a></li>
@@ -301,7 +326,7 @@
           <p class="note">In store you'll also find Turkish and Arabic baklava, nuts and dried fruits.</p>
         </div>
         <div class="visit-side reveal">
-          <img class="visit-logo" src="img/logo.png" alt="" width="400" height="412" loading="lazy">
+          <svg class="brand visit-logo" viewBox="0 0 300 250" aria-hidden="true"><use href="#brand"/></svg>
           <div class="hours">
             <div class="hours-head"><h3>Opening hours</h3><span class="open-badge" data-open-status hidden><span class="pulse"></span><span data-open-text></span></span></div>
             <ul class="hours-list">
@@ -322,8 +347,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <img class="footer-logo" src="img/logo.png" alt="Vanilla Patisseries" width="400" height="412" loading="lazy">
-      <p>Concept redesign by <a href="https://github.com/natansouza-dev">Natan Souza</a>. Photos from the shop's public listings, used only for this proposal. Not affiliated with Vanilla Patisserie.</p>
+      <svg class="brand footer-logo" viewBox="0 0 300 250" role="img" aria-label="Vanilla Patisseries"><use href="#brand"/></svg>
+      <p>1 Vale Parade, London SW15 3PS &middot; <a href="tel:+442085469913">020 8546 9913</a></p>
     </div>
   </footer>
 

@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="16" fill="#3a2419"/><text x="16" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-style="italic" fill="#f2c7d3">v</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".55" stop-color="#d4a94a"/><stop offset="1" stop-color="#b8862c"/></linearGradient></defs>
+  <circle cx="32" cy="32" r="32" fill="#3a2419"/>
+  <g fill="none" stroke="url(#g)" stroke-width="3.4" stroke-linejoin="round">
+    <rect x="24" y="12" width="16" height="10" rx="2"/>
+    <rect x="19" y="24" width="26" height="11" rx="2"/>
+    <rect x="13" y="37" width="38" height="13" rx="2"/>
+  </g>
+  <g fill="#fff"><circle cx="15" cy="37" r="3.2"/><circle cx="19" cy="34.5" r="3.2"/><circle cx="19.5" cy="39.5" r="3.2"/><circle cx="12" cy="40.5" r="3"/></g>
+  <circle cx="16.5" cy="38" r="1.8" fill="#e2b545"/>
+</svg>

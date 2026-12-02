@@ -2,7 +2,7 @@
 
 A concept website for Vanilla Patisserie (Roehampton, London), built as a proposal by Natan Souza. **Not the official website.**
 
-Live preview: https://natansouza-dev.github.io/vanilla-patisserie-concept/
+Concept made by Natan Souza as a proposal (noindex). Live preview: https://natansouza-dev.github.io/vanilla-patisserie-concept/
 
 ## What it shows
 - Photo-led hero and sweets grid using photos from the shop's public listings (cropped to remove overlays and logos, then lightly retouched: denoise, sharpening, contrast and colour).
