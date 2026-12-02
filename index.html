@@ -28,7 +28,7 @@
       <ul class="nav-links" id="nav-links">
         <li><a href="#creations">Our sweets</a></li>
         <li><a href="#celebrations">Cakes</a></li>
-        <li><a href="#gift-box">Sweet box</a></li>
+        <li><a href="#design">Design a cake</a></li>
         <li><a href="#gallery">Gallery</a></li>
         <li><a href="#order" class="btn btn-small">Order now</a></li>
       </ul>
@@ -107,102 +107,89 @@
     </section>
 
     <!-- Gift box -->
-    <section class="gift" id="gift-box">
+    <section class="designer" id="design">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">Sweet box</p>
-          <h2>Build a box, <em>we tie the bow.</em></h2>
-          <p class="sub">Perfect as a gift or for the table. Choose a size, fill it with your favourites and send it to the shop. We pack it and confirm the price and collection time.</p>
+          <p class="eyebrow">Design your cake</p>
+          <h2>Dream it. <em>We'll bake it.</em></h2>
+          <p class="sub">Pick the size, flavours and finish and watch your cake come together, cut open so you can see every layer. Send the design to the shop and they'll confirm the price and date.</p>
         </div>
-        <ol class="gift-steps reveal" aria-label="How it works">
-          <li data-step="1" class="is-active"><span>1</span>Pick a size</li>
-          <li data-step="2"><span>2</span>Fill your box</li>
-          <li data-step="3"><span>3</span>Add a note and send</li>
-        </ol>
-        <div class="gift-grid">
-          <div class="gift-left reveal">
-            <div class="sizes" role="radiogroup" aria-label="Box size">
-              <label><input type="radio" name="size" value="6" checked><span><b>6</b> pieces</span></label>
-              <label><input type="radio" name="size" value="9"><span><b>9</b> pieces</span></label>
-              <label><input type="radio" name="size" value="12"><span><b>12</b> pieces</span></label>
+        <div class="designer-grid">
+          <div class="stage reveal">
+            <div class="stage-inner">
+              <svg id="cake-svg" viewBox="0 0 400 420" role="img" aria-labelledby="cake-desc"><title id="cake-desc">Preview of your cake</title></svg>
+              <p class="stage-caption" id="cake-caption"></p>
             </div>
-            <p class="gift-tip">Tap <b>+</b> as many times as you like. Mix and match.</p>
-            <ul class="treats" id="treats">
-            <li class="treat" data-item="Pistachio baklava" data-img="img/sm/pistachio-baklava.jpg" data-pos="50% 70%">
-              <span class="treat-img" style="background-image:url(img/sm/pistachio-baklava.jpg);background-position:50% 70%"><b class="treat-qty" aria-hidden="true">0</b></span>
-              <span class="treat-name">Pistachio baklava</span>
-              <span class="treat-ctrl"><button type="button" class="minus" aria-label="Remove one Pistachio baklava">&minus;</button><button type="button" class="plus" aria-label="Add one Pistachio baklava">+</button></span>
-            </li>
-            <li class="treat" data-item="Baklava mix" data-img="img/sm/baklava-counter.jpg" data-pos="78% 62%">
-              <span class="treat-img" style="background-image:url(img/sm/baklava-counter.jpg);background-position:78% 62%;--zoom:260%"><b class="treat-qty" aria-hidden="true">0</b></span>
-              <span class="treat-name">Baklava mix</span>
-              <span class="treat-ctrl"><button type="button" class="minus" aria-label="Remove one Baklava mix">&minus;</button><button type="button" class="plus" aria-label="Add one Baklava mix">+</button></span>
-            </li>
-            <li class="treat" data-item="Cream roll" data-img="img/sm/cream-rolls.jpg" data-pos="72% 32%">
-              <span class="treat-img" style="background-image:url(img/sm/cream-rolls.jpg);background-position:72% 32%;--zoom:240%"><b class="treat-qty" aria-hidden="true">0</b></span>
-              <span class="treat-name">Cream roll</span>
-              <span class="treat-ctrl"><button type="button" class="minus" aria-label="Remove one Cream roll">&minus;</button><button type="button" class="plus" aria-label="Add one Cream roll">+</button></span>
-            </li>
-            <li class="treat" data-item="Pistachio cream" data-img="img/sm/pistachio-cream.jpg" data-pos="50% 45%">
-              <span class="treat-img" style="background-image:url(img/sm/pistachio-cream.jpg);background-position:50% 45%;--zoom:170%"><b class="treat-qty" aria-hidden="true">0</b></span>
-              <span class="treat-name">Pistachio cream</span>
-              <span class="treat-ctrl"><button type="button" class="minus" aria-label="Remove one Pistachio cream">&minus;</button><button type="button" class="plus" aria-label="Add one Pistachio cream">+</button></span>
-            </li>
-            <li class="treat" data-item="Berry slice" data-img="img/sm/berry-slices.jpg" data-pos="45% 60%">
-              <span class="treat-img" style="background-image:url(img/sm/berry-slices.jpg);background-position:45% 60%;--zoom:190%"><b class="treat-qty" aria-hidden="true">0</b></span>
-              <span class="treat-name">Berry slice</span>
-              <span class="treat-ctrl"><button type="button" class="minus" aria-label="Remove one Berry slice">&minus;</button><button type="button" class="plus" aria-label="Add one Berry slice">+</button></span>
-            </li>
-            <li class="treat" data-item="Tiramisu square" data-img="img/sm/tiramisu-squares.jpg" data-pos="28% 18%">
-              <span class="treat-img" style="background-image:url(img/sm/tiramisu-squares.jpg);background-position:28% 18%"><b class="treat-qty" aria-hidden="true">0</b></span>
-              <span class="treat-name">Tiramisu square</span>
-              <span class="treat-ctrl"><button type="button" class="minus" aria-label="Remove one Tiramisu square">&minus;</button><button type="button" class="plus" aria-label="Add one Tiramisu square">+</button></span>
-            </li>
-            <li class="treat" data-item="Red velvet" data-img="img/sm/red-velvet.jpg" data-pos="25% 55%">
-              <span class="treat-img" style="background-image:url(img/sm/red-velvet.jpg);background-position:25% 55%"><b class="treat-qty" aria-hidden="true">0</b></span>
-              <span class="treat-name">Red velvet</span>
-              <span class="treat-ctrl"><button type="button" class="minus" aria-label="Remove one Red velvet">&minus;</button><button type="button" class="plus" aria-label="Add one Red velvet">+</button></span>
-            </li>
-            <li class="treat" data-item="Chocolate slice" data-img="img/sm/chocolate-slice.jpg" data-pos="68% 70%">
-              <span class="treat-img" style="background-image:url(img/sm/chocolate-slice.jpg);background-position:68% 70%"><b class="treat-qty" aria-hidden="true">0</b></span>
-              <span class="treat-name">Chocolate slice</span>
-              <span class="treat-ctrl"><button type="button" class="minus" aria-label="Remove one Chocolate slice">&minus;</button><button type="button" class="plus" aria-label="Add one Chocolate slice">+</button></span>
-            </li>
-            </ul>
+            <figure class="inspo" id="inspo">
+              <img id="inspo-img" src="img/sm/caramel-drip-cake.jpg" alt="">
+              <figcaption><small>Made in our shop</small><span id="inspo-text">A caramel drip cake</span></figcaption>
+            </figure>
           </div>
-          <div class="box-card reveal" id="box-card">
-            <div class="box-top">
-              <p class="box-count" id="box-count" aria-live="polite">0 of 6</p>
-              <button type="button" class="link-btn" id="box-clear">Empty box</button>
-            </div>
-            <div class="progress" aria-hidden="true"><span id="box-progress"></span></div>
-            <div class="box-stage">
-              <div class="box" id="box" aria-label="Your sweet box"></div>
-              <div class="lid" aria-hidden="true">
-                <img src="img/logo.png" alt="">
-                <span class="ribbon-v"></span><span class="ribbon-h"></span>
-                <span class="bow"><i></i><i></i><em></em></span>
+          <form class="controls reveal" id="designer-form">
+              <fieldset class="opt">
+                <legend>Size</legend>
+                <div class="chips">
+                  <label><input type="radio" name="tiers" value="1" checked><span>1 tier · 8–12 people</span></label>
+                  <label><input type="radio" name="tiers" value="2"><span>2 tiers · 20–30</span></label>
+                  <label><input type="radio" name="tiers" value="3"><span>3 tiers · 40–60</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="opt">
+                <legend>Sponge</legend>
+                <div class="chips">
+                  <label><input type="radio" name="sponge" value="Vanilla" checked><span><i style="background:#f1d9a6"></i>Vanilla</span></label>
+                  <label><input type="radio" name="sponge" value="Chocolate"><span><i style="background:#5b3423"></i>Chocolate</span></label>
+                  <label><input type="radio" name="sponge" value="Red velvet"><span><i style="background:#a3252f"></i>Red velvet</span></label>
+                  <label><input type="radio" name="sponge" value="Pistachio"><span><i style="background:#b6c47a"></i>Pistachio</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="opt">
+                <legend>Filling</legend>
+                <div class="chips">
+                  <label><input type="radio" name="filling" value="Fresh cream" checked><span><i style="background:#fffaf0"></i>Fresh cream</span></label>
+                  <label><input type="radio" name="filling" value="Chocolate ganache"><span><i style="background:#3a2016"></i>Ganache</span></label>
+                  <label><input type="radio" name="filling" value="Salted caramel"><span><i style="background:#c8832f"></i>Caramel</span></label>
+                  <label><input type="radio" name="filling" value="Berry"><span><i style="background:#c63b5a"></i>Berry</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="opt">
+                <legend>Finish</legend>
+                <div class="chips">
+                  <label><input type="radio" name="finish" value="White cream" checked><span><i style="background:#fbf6ee"></i>White cream</span></label>
+                  <label><input type="radio" name="finish" value="Blush pink"><span><i style="background:#f3c3cf"></i>Blush pink</span></label>
+                  <label><input type="radio" name="finish" value="Chocolate"><span><i style="background:#5b3524"></i>Chocolate</span></label>
+                  <label><input type="radio" name="finish" value="Pistachio"><span><i style="background:#cfdcae"></i>Pistachio</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="opt">
+                <legend>Drip</legend>
+                <div class="chips">
+                  <label><input type="radio" name="drip" value="None"><span>None</span></label>
+                  <label><input type="radio" name="drip" value="Caramel" checked><span><i style="background:#c27a2c"></i>Caramel</span></label>
+                  <label><input type="radio" name="drip" value="Chocolate"><span><i style="background:#3a2016"></i>Chocolate</span></label>
+                  <label><input type="radio" name="drip" value="Gold"><span><i style="background:linear-gradient(135deg,#f3dc8f,#b88a2e)"></i>Gold</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="opt">
+                <legend>Topping</legend>
+                <div class="chips">
+                  <label><input type="radio" name="topping" value="Fresh berries" checked><span>Fresh berries</span></label>
+                  <label><input type="radio" name="topping" value="Chocolates"><span>Chocolates</span></label>
+                  <label><input type="radio" name="topping" value="Oreo"><span>Oreo</span></label>
+                  <label><input type="radio" name="topping" value="Macarons"><span>Macarons</span></label>
+                  <label><input type="radio" name="topping" value="None"><span>None</span></label>
+                </div>
+              </fieldset>
+              <div class="opt">
+                <label class="legend" for="plaque">Message on top <small>(optional, up to 20 letters)</small></label>
+                <input id="plaque" maxlength="20" placeholder="e.g. Happy 30th Maya">
               </div>
-              <div class="confetti" id="confetti" aria-hidden="true"></div>
-            </div>
-            <div class="tag-panel" id="tag-panel" hidden>
-              <div class="tag">
-                <p class="tag-title">Your box is ready</p>
-                <ul class="box-list" id="box-list"></ul>
-                <label for="tag-to">Gift for (optional)</label>
-                <input id="tag-to" placeholder="e.g. Mum">
-                <label for="tag-msg">Message on the card (optional)</label>
-                <input id="tag-msg" placeholder="e.g. Happy birthday, with love">
+              <div class="designer-actions">
+                <a class="btn" id="design-send" href="#">Send my design</a>
+                <button type="button" class="btn btn-ghost" id="design-surprise">Surprise me</button>
               </div>
-              <div class="box-actions">
-                <a class="btn" id="box-send" href="#">Send my box to the shop</a>
-                <button type="button" class="btn btn-ghost" id="box-open">Open it again</button>
-              </div>
-              <p class="hint">This opens an email to the shop with your list. They reply with the price and when to collect.</p>
-            </div>
-            <a href="#box-card" class="box-pill" id="box-pill" hidden><span id="box-pill-text">0 of 6</span> · View box</a>
-            <p class="box-empty-hint" id="box-hint">Tap a filled spot to take that piece out.</p>
-          </div>
+              <p class="hint">Opens an email to the shop with your design. Nothing is charged online.</p>
+          </form>
         </div>
       </div>
     </section>
@@ -249,7 +236,7 @@
           <label for="o-what">What would you like?</label>
           <select id="o-what" name="what" required>
             <option value="">Choose one</option>
-            <option>Celebration cakes</option><option>Kids' cakes</option><option>Baklava</option><option>Cake slices</option><option>Rolls and pastries</option><option>Nuts and dried fruit</option><option>Sweet box</option><option>Something else</option>
+            <option>Celebration cakes</option><option>Kids' cakes</option><option>Baklava</option><option>Cake slices</option><option>Rolls and pastries</option><option>Nuts and dried fruit</option><option>Custom cake design</option><option>Something else</option>
           </select><p class="error"></p>
         </div>
         <div class="row">

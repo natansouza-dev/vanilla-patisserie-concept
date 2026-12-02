@@ -43,142 +43,180 @@
     if (match) select.value = match.value || match.text;
   }));
 
-  // ---- Sweet box ----------------------------------------------------------
-  const card = document.getElementById("box-card");
-  const box = document.getElementById("box");
-  const countEl = document.getElementById("box-count");
-  const progress = document.getElementById("box-progress");
-  const listEl = document.getElementById("box-list");
-  const sendBtn = document.getElementById("box-send");
-  const tagPanel = document.getElementById("tag-panel");
-  const confetti = document.getElementById("confetti");
-  const steps = document.querySelectorAll(".gift-steps li");
-  const treats = [...document.querySelectorAll(".treat")];
-  let size = 6;
-  let pieces = []; // ordered list of { item, img, pos }
-  let wasFull = false;
+  // ---- Cake designer -----------------------------------------------------
+  const svg = document.getElementById("cake-svg");
+  const dForm = document.getElementById("designer-form");
+  const plaqueInput = document.getElementById("plaque");
+  const caption = document.getElementById("cake-caption");
+  const inspoImg = document.getElementById("inspo-img");
+  const inspoText = document.getElementById("inspo-text");
+  const sendDesign = document.getElementById("design-send");
+  const NS = "http://www.w3.org/2000/svg";
 
-  const counts = () => pieces.reduce((acc, { item }) => ((acc[item] = (acc[item] || 0) + 1), acc), {});
-
-  const setStep = (n) => steps.forEach((li) => {
-    const s = Number(li.dataset.step);
-    li.classList.toggle("is-active", s === n);
-    li.classList.toggle("is-done", s < n);
-  });
-
-  const burst = () => {
-    if (reduceMotion) return;
-    const colors = ["#d9748f", "#e7c77e", "#c58a4a", "#f2c7d3", "#3a2419"];
-    confetti.innerHTML = "";
-    for (let i = 0; i < 36; i++) {
-      const c = document.createElement("i");
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 120 + Math.random() * 160;
-      c.style.left = `${45 + Math.random() * 10}%`;
-      c.style.background = colors[i % colors.length];
-      c.style.setProperty("--x", `${Math.cos(angle) * dist}px`);
-      c.style.setProperty("--y", `${Math.sin(angle) * dist - 60}px`);
-      c.style.setProperty("--r", `${Math.random() * 720 - 360}deg`);
-      confetti.appendChild(c);
-    }
-    setTimeout(() => (confetti.innerHTML = ""), 1400);
+  const COLORS = {
+    sponge: { Vanilla: "#f1d9a6", Chocolate: "#5b3423", "Red velvet": "#a3252f", Pistachio: "#b6c47a" },
+    filling: { "Fresh cream": "#fffaf0", "Chocolate ganache": "#3a2016", "Salted caramel": "#c8832f", Berry: "#c63b5a" },
+    finish: { "White cream": "#fbf6ee", "Blush pink": "#f3c3cf", Chocolate: "#5b3524", Pistachio: "#cfdcae" },
+    drip: { Caramel: "#c27a2c", Chocolate: "#3a2016", Gold: "url(#gold)" },
   };
+  const TIERS = { 1: [[270, 135]], 2: [[270, 112], [196, 96]], 3: [[284, 96], [214, 86], [150, 78]] };
 
-  const updateMail = () => {
-    const to = document.getElementById("tag-to").value.trim();
-    const msg = document.getElementById("tag-msg").value.trim();
-    const lines = Object.entries(counts()).map(([item, n]) => `- ${n} x ${item}`).join("\n");
-    const body = `Hello Vanilla Patisserie,\n\nI'd like a sweet box of ${size} pieces:\n${lines}\n` +
-      (to ? `\nIt's a gift for: ${to}` : "") + (msg ? `\nCard message: "${msg}"` : "") +
-      "\n\nCould you let me know the price and when I can collect it?\n\nThank you!";
-    sendBtn.href = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent(`Sweet box of ${size}`)}&body=${encodeURIComponent(body)}`;
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
   };
+  // Deterministic "random" so drips do not jump around on every change
+  const rnd = (seed) => { const x = Math.sin(seed * 999) * 10000; return x - Math.floor(x); };
+  const state = () => Object.fromEntries(new FormData(dForm));
+  let prev = {};
 
-  const render = (justAdded = -1) => {
-    const full = pieces.length === size;
-    box.style.setProperty("--cols", size === 12 ? 4 : 3);
-    box.innerHTML = "";
-    for (let i = 0; i < size; i++) {
-      const p = pieces[i];
-      const slot = document.createElement(p ? "button" : "div");
-      slot.className = "slot" + (p ? " filled" : "");
-      slot.dataset.n = i + 1;
-      if (p) {
-        slot.type = "button";
-        slot.setAttribute("aria-label", `Remove ${p.item}`);
-        slot.dataset.index = i;
-        const piece = document.createElement("span");
-        piece.className = "piece";
-        piece.style.backgroundImage = `url(${p.img})`;
-        piece.style.backgroundPosition = p.pos;
-        if (i !== justAdded) piece.style.animation = "none";
-        slot.appendChild(piece);
+  const drawTopping = (g, kind, cx, cy, i) => {
+    if (kind === "Fresh berries") {
+      const t = i % 3;
+      if (t === 0) { // strawberry
+        el("path", { d: `M${cx - 10} ${cy - 6} Q${cx} ${cy + 16} ${cx + 10} ${cy - 6} Q${cx} ${cy - 12} ${cx - 10} ${cy - 6}Z`, fill: "#d3263a" }, g);
+        el("path", { d: `M${cx - 8} ${cy - 7} l4 -5 l4 4 l4 -4 l4 5 z`, fill: "#3f8a3a" }, g);
+      } else if (t === 1) { // blackberry
+        for (let k = 0; k < 6; k++) el("circle", { cx: cx - 5 + (k % 3) * 5, cy: cy - 6 + Math.floor(k / 3) * 6, r: 3.6, fill: "#2b1530" }, g);
+      } else { // blueberry
+        el("circle", { cx, cy: cy - 2, r: 6.5, fill: "#3d4a8c" }, g);
+        el("circle", { cx: cx - 2, cy: cy - 4, r: 1.8, fill: "#9aa6dc", opacity: .7 }, g);
       }
-      box.appendChild(slot);
+    } else if (kind === "Chocolates") {
+      el("circle", { cx, cy: cy - 6, r: 10, fill: "#6b3f22" }, g);
+      for (let k = 0; k < 6; k++) el("circle", { cx: cx - 6 + rnd(i * 7 + k) * 12, cy: cy - 12 + rnd(i * 3 + k) * 12, r: 1.4, fill: "#c79a5a" }, g);
+      el("circle", { cx: cx - 3, cy: cy - 10, r: 2.4, fill: "#fff", opacity: .25 }, g);
+    } else if (kind === "Oreo") {
+      const r = i % 2 ? 18 : -18;
+      const o = el("g", { transform: `rotate(${r} ${cx} ${cy})` }, g);
+      el("rect", { x: cx - 5, y: cy - 26, width: 10, height: 26, rx: 4, fill: "#2b2220" }, o);
+      el("rect", { x: cx - 1, y: cy - 25, width: 2.5, height: 24, fill: "#f4efe6" }, o);
+    } else if (kind === "Macarons") {
+      const col = ["#f2a7bb", "#c9b3e3", "#bcd28e"][i % 3];
+      el("ellipse", { cx, cy: cy - 4, rx: 12, ry: 5, fill: col }, g);
+      el("rect", { x: cx - 10, y: cy - 10, width: 20, height: 4, rx: 2, fill: "#fff6e8" }, g);
+      el("ellipse", { cx, cy: cy - 12, rx: 12, ry: 5, fill: col }, g);
     }
-    const c = counts();
-    treats.forEach((t) => {
-      const n = c[t.dataset.item] || 0;
-      t.querySelector(".treat-qty").textContent = n;
-      t.classList.toggle("has-qty", n > 0);
-      t.querySelector(".minus").disabled = n === 0;
-      t.querySelector(".plus").disabled = full;
-    });
-    const left = size - pieces.length;
-    countEl.textContent = full ? `Full: ${size} of ${size}` : `${pieces.length} of ${size} · ${left} to go`;
-    progress.style.width = `${(pieces.length / size) * 100}%`;
-    listEl.innerHTML = Object.entries(c).map(([item, n]) => `<li>${n} &times; ${item}</li>`).join("");
-    setStep(full ? 3 : pieces.length ? 2 : 1);
-    if (full && !wasFull) {
-      card.classList.add("is-closed");
-      tagPanel.hidden = false;
-      burst();
-      updateMail();
-    } else if (!full) {
-      card.classList.remove("is-closed");
-      tagPanel.hidden = true;
-    }
-    wasFull = full;
-    box.dispatchEvent(new Event("render"));
   };
 
-  document.querySelectorAll('input[name="size"]').forEach((r) => r.addEventListener("change", () => {
-    size = Number(r.value); pieces = pieces.slice(0, size); render();
-  }));
-  document.getElementById("treats").addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    const t = btn.closest(".treat");
-    if (btn.classList.contains("plus") && pieces.length < size) {
-      pieces.push({ item: t.dataset.item, img: t.dataset.img, pos: t.dataset.pos });
-      render(pieces.length - 1);
-    } else if (btn.classList.contains("minus")) {
-      const idx = pieces.map((p) => p.item).lastIndexOf(t.dataset.item);
-      if (idx > -1) { pieces.splice(idx, 1); render(); }
+  const renderCake = () => {
+    const st = state();
+    const msg = plaqueInput.value.trim();
+    const tiers = TIERS[st.tiers];
+    const changedTiers = prev.tiers !== st.tiers;
+    svg.querySelectorAll(":scope > :not(title)").forEach((n) => n.remove());
+
+    const defs = el("defs", {}, svg);
+    const gold = el("linearGradient", { id: "gold", x1: 0, x2: 1, y1: 0, y2: 1 }, defs);
+    el("stop", { offset: 0, "stop-color": "#f3dc8f" }, gold); el("stop", { offset: .5, "stop-color": "#d6ac4f" }, gold); el("stop", { offset: 1, "stop-color": "#a77a26" }, gold);
+    const silver = el("linearGradient", { id: "silver", x1: 0, x2: 1 }, defs);
+    el("stop", { offset: 0, "stop-color": "#c9c9cf" }, silver); el("stop", { offset: .5, "stop-color": "#f4f4f7" }, silver); el("stop", { offset: 1, "stop-color": "#b9b9c0" }, silver);
+    const shade = el("linearGradient", { id: "shade", x1: 0, x2: 1 }, defs);
+    el("stop", { offset: 0, "stop-color": "#000", "stop-opacity": 0 }, shade); el("stop", { offset: .85, "stop-color": "#000", "stop-opacity": 0 }, shade); el("stop", { offset: 1, "stop-color": "#000", "stop-opacity": .14 }, shade);
+
+    const root = el("g", {}, svg);
+    el("ellipse", { cx: 200, cy: 392, rx: 178, ry: 16, fill: "url(#silver)" }, root);
+    let base = 386;
+    let topY = base, topW = 0;
+    tiers.forEach(([w, h], t) => {
+      const x = 200 - w / 2, y = base - h;
+      const g = el("g", changedTiers ? { class: "tier", style: `animation-delay:${t * 0.18}s` } : {}, root);
+      const clipId = `clip${t}`;
+      const cp = el("clipPath", { id: clipId }, defs);
+      el("rect", { x, y, width: w, height: h, rx: 12 }, cp);
+      const body = el("g", { "clip-path": `url(#${clipId})` }, g);
+      el("rect", { x, y, width: w, height: h, style: `fill:${COLORS.finish[st.finish]}` }, body);
+      el("rect", { x, y, width: w, height: h, fill: "url(#shade)" }, body);
+      // Cut face: show the inside layers on the left side
+      const cw = w * 0.4, cx0 = x + 8, cy0 = y + 10, ch = h - 16, cwi = cw - 8;
+      const layers = ["sponge", "filling", "sponge", "filling", "sponge"];
+      const shares = [0.24, 0.14, 0.24, 0.14, 0.24];
+      let ly = cy0;
+      layers.forEach((k, n) => {
+        const lh = ch * shares[n];
+        el("rect", { x: cx0, y: ly, width: cwi, height: lh + 0.5, style: `fill:${k === "sponge" ? COLORS.sponge[st.sponge] : COLORS.filling[st.filling]}` }, body);
+        if (k === "sponge") for (let d = 0; d < 7; d++) el("circle", { cx: cx0 + 6 + rnd(t * 50 + n * 9 + d) * (cwi - 12), cy: ly + 4 + rnd(t * 31 + n * 5 + d) * (lh - 8), r: 1.2, fill: "#000", opacity: .1 }, body);
+        ly += lh;
+      });
+      el("rect", { x: x + cw - 2, y: y + 6, width: 5, height: h - 6, fill: "#000", opacity: .12 }, body);
+      el("rect", { x, y, width: w, height: 5, fill: "#fff", opacity: .35 }, body);
+      // Drip
+      if (st.drip !== "None") {
+        const dg = el("g", prev.drip !== st.drip || changedTiers ? { class: "drip" } : {}, body);
+        const col = COLORS.drip[st.drip];
+        el("rect", { x, y, width: w, height: 9, fill: col }, dg);
+        for (let dx = x + cw + 6; dx < x + w - 6; dx += 15) {
+          const L = 10 + rnd(dx + t * 13) * (h * 0.42);
+          el("rect", { x: dx, y: y + 4, width: 10, height: L, rx: 5, fill: col }, dg);
+        }
+      }
+      // Piped cream border along the bottom of the tier
+      for (let px = x + 7; px <= x + w - 7; px += 11) {
+        el("circle", { cx: px, cy: y + h - 2, r: 6, style: `fill:${COLORS.finish[st.finish]}`, stroke: "rgba(58,36,25,.18)", "stroke-width": 1 }, g);
+        el("circle", { cx: px - 1.6, cy: y + h - 4, r: 1.8, fill: "#fff", opacity: .45 }, g);
+      }
+      topY = y; topW = w;
+      base = y;
+    });
+
+    // Message plaque
+    if (msg) {
+      const pw = Math.min(220, 30 + msg.length * 8.2);
+      const pg = el("g", {}, root);
+      el("rect", { x: 199, y: topY - 34, width: 2.5, height: 30, fill: "#c9b48a" }, pg);
+      el("rect", { x: 200 - pw / 2, y: topY - 66, width: pw, height: 32, rx: 9, fill: "#fffaf2", stroke: "#e3caa0", "stroke-width": 1.5 }, pg);
+      const tx = el("text", { x: 200, y: topY - 45, "text-anchor": "middle", "font-family": "Fraunces, serif", "font-style": "italic", "font-size": 15, fill: "#3a2419" }, pg);
+      tx.textContent = msg;
     }
+    // Toppings
+    if (st.topping !== "None") {
+      const n = Math.max(4, Math.round(topW / 30));
+      const tg = el("g", {}, root);
+      for (let k = 0; k < n; k++) {
+        const cx = 200 - topW / 2 + 18 + (k * (topW - 36)) / (n - 1);
+        if (msg && Math.abs(cx - 200) < 10) continue;
+        const one = el("g", prev.topping !== st.topping || changedTiers ? { class: "topping", style: `animation-delay:${(changedTiers ? 0.5 : 0) + k * 0.05}s` } : {}, tg);
+        drawTopping(one, st.topping, cx, topY + 2, k);
+      }
+    }
+
+    // Centre the cake vertically in the stage
+    const contentTop = topY - (msg ? 72 : 34);
+    root.setAttribute("transform", `translate(0 ${-Math.max(0, contentTop - 10) / 2})`);
+
+    const tierTxt = st.tiers === "1" ? "1 tier" : `${st.tiers} tiers`;
+    caption.textContent = `${tierTxt} · ${st.sponge} sponge with ${st.filling.toLowerCase()}` + (st.drip !== "None" ? ` · ${st.drip.toLowerCase()} drip` : "");
+
+    // Real cake from the shop that matches the choices best
+    const pick = st.topping === "Oreo" ? ["oreo-drip-cake", "An Oreo and berry drip cake"]
+      : st.drip === "Caramel" ? ["caramel-drip-cake", "A caramel drip cake"]
+      : st.topping === "Chocolates" ? ["mirror-glaze-cake", "A mirror-glaze cake with chocolates"]
+      : st.sponge === "Red velvet" ? ["red-velvet", "Our red velvet layer cake"]
+      : st.tiers !== "1" ? ["unicorn-cake", "A two-tier birthday cake"]
+      : st.topping === "Fresh berries" ? ["caramel-cake", "A glazed cake with fresh berries"]
+      : ["chocolate-slice", "Our chocolate cake"];
+    if (!inspoImg.src.endsWith(`${pick[0]}.jpg`)) { inspoImg.src = `img/sm/${pick[0]}.jpg`; }
+    inspoText.textContent = pick[1];
+
+    const body = `Hello Vanilla Patisserie,\n\nI'd like to order this cake:\n- Size: ${tierTxt} (${dForm.querySelector('input[name="tiers"]:checked').parentElement.textContent.split("·")[1].replace("people","").trim()} people)\n- Sponge: ${st.sponge}\n- Filling: ${st.filling}\n- Finish: ${st.finish}\n- Drip: ${st.drip}\n- Topping: ${st.topping}` +
+      (msg ? `\n- Message: "${msg}"` : "") + "\n\nDate needed: \nCould you let me know the price?\n\nThank you!";
+    sendDesign.href = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent("Custom cake design")}&body=${encodeURIComponent(body)}`;
+    prev = st;
+  };
+
+  dForm.addEventListener("change", renderCake);
+  plaqueInput.addEventListener("input", renderCake);
+  document.getElementById("design-surprise").addEventListener("click", () => {
+    ["tiers", "sponge", "filling", "finish", "drip", "topping"].forEach((name) => {
+      const opts = dForm.querySelectorAll(`input[name="${name}"]`);
+      opts[Math.floor(Math.random() * opts.length)].checked = true;
+    });
+    prev = {};
+    renderCake();
   });
-  box.addEventListener("click", (e) => {
-    const slot = e.target.closest(".slot.filled");
-    if (!slot) return;
-    pieces.splice(Number(slot.dataset.index), 1);
-    render();
-  });
-  document.getElementById("box-clear").addEventListener("click", () => { pieces = []; render(); });
-  document.getElementById("box-open").addEventListener("click", () => {
-    pieces.pop(); render();
-  });
-  // Mobile shortcut: show while the treats are on screen but the box is not
-  const pill = document.getElementById("box-pill");
-  const pillText = document.getElementById("box-pill-text");
-  let treatsVisible = false, boxVisible = false;
-  const syncPill = () => { pill.hidden = !(treatsVisible && !boxVisible && pieces.length > 0); pillText.textContent = `${pieces.length} of ${size}`; };
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([e]) => { treatsVisible = e.isIntersecting; syncPill(); }).observe(document.getElementById("treats"));
-    new IntersectionObserver(([e]) => { boxVisible = e.isIntersecting; syncPill(); }, { threshold: 0.25 }).observe(card);
-  }
-  box.addEventListener("render", syncPill);
-  ["tag-to", "tag-msg"].forEach((id) => document.getElementById(id).addEventListener("input", updateMail));
-  render();
+  renderCake();
 
   // ---- Lightbox ------------------------------------------------------------
   const dlg = document.getElementById("lightbox");

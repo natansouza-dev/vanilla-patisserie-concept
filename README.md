@@ -7,7 +7,8 @@ Live preview: https://natansouza-dev.github.io/vanilla-patisserie-concept/
 ## What it shows
 - Photo-led hero and sweets grid using photos from the shop's public listings (cropped to remove overlays and logos, then lightly retouched: denoise, sharpening, contrast and colour).
 - Dessert tables section for birthdays, showers and events.
-- Sweet box builder (6, 9 or 12 pieces): add treats, the box closes with a ribbon, add a gift note and send the list to the shop by email.
+- Cake designer: pick size, sponge, filling, finish, drip, topping and a message, and see a live cut-open preview of the cake. Shows a real cake from the shop that matches, and sends the design to the shop by email.
+- Photo strip that keeps moving, with the photo under the mouse growing in place.
 - Gallery with an accessible lightbox (keyboard, arrows, Esc).
 - Order form with validation, map and contact details.
 
