@@ -57,7 +57,7 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
       if (!dragging) {
-        offset += (AUTO + velocity) * dt;
+        if (!strip.paused) offset += (AUTO + velocity) * dt;
         velocity *= Math.pow(0.04, dt); // fling slows down smoothly
         if (Math.abs(velocity) < 2) velocity = 0;
       }
@@ -89,7 +89,69 @@
     strip.addEventListener("pointerup", end);
     strip.addEventListener("pointercancel", end);
     // A drag should not count as a click on a photo
-    strip.addEventListener("click", (e) => { if (moved > 6) e.preventDefault(); }, true);
+    strip.addEventListener("click", (e) => { if (moved > 6) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    strip.paused = false;
+    window.__stripPause = (v) => { strip.paused = v; };
+  })();
+
+  // ---- Strip photo: tap to expand in place, tap outside or X to shrink back
+  (() => {
+    const zoom = document.getElementById("zoom");
+    const strip = document.querySelector(".strip");
+    if (!zoom || !strip) return;
+    const closeBtn = zoom.querySelector(".zoom-close");
+    let source = null, clone = null, closing = false;
+    const place = (r) => Object.assign(clone.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const target = () => {
+      const iw = source.naturalWidth || 4, ih = source.naturalHeight || 5;
+      const maxW = window.innerWidth * 0.92, maxH = window.innerHeight * 0.78;
+      const k = Math.min(maxW / iw, maxH / ih);
+      const w = iw * k, h = ih * k;
+      return { left: (window.innerWidth - w) / 2, top: (window.innerHeight - h) / 2, width: w, height: h };
+    };
+    const open = (img) => {
+      if (clone) return;
+      source = img;
+      window.__stripPause && window.__stripPause(true);
+      clone = document.createElement("img");
+      clone.className = "zoom-img";
+      clone.src = img.currentSrc || img.src; // show the small copy at once...
+      const hi = new Image(); // ...then swap in the full-size photo when it arrives
+      hi.onload = () => { if (clone) clone.src = hi.src; };
+      hi.src = (img.currentSrc || img.src).replace("/sm/", "/");
+      clone.alt = img.alt || "";
+      zoom.appendChild(clone);
+      place(img.getBoundingClientRect());
+      zoom.hidden = false;
+      img.style.visibility = "hidden";
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        zoom.classList.add("open");
+        place(target());
+        clone.style.borderRadius = "22px";
+      }));
+      closeBtn.focus({ preventScroll: true });
+      document.addEventListener("keydown", onKey);
+    };
+    const close = () => {
+      if (!clone || closing) return;
+      closing = true;
+      zoom.classList.remove("open");
+      place(source.getBoundingClientRect());
+      clone.style.borderRadius = "18px";
+      const done = () => {
+        source.style.visibility = "";
+        clone.remove(); clone = null; closing = false;
+        zoom.hidden = true;
+        window.__stripPause && window.__stripPause(false);
+      };
+      if (reduceMotion) done(); else setTimeout(done, 430);
+      document.removeEventListener("keydown", onKey);
+    };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    strip.addEventListener("click", (e) => { const img = e.target.closest("img"); if (img) open(img); });
+    zoom.addEventListener("click", (e) => { if (e.target !== clone) close(); });
+    closeBtn.addEventListener("click", close);
+    window.addEventListener("resize", () => { if (clone && !closing) place(target()); });
   })();
 
   // ---- Cake designer -----------------------------------------------------

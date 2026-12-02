@@ -333,3 +333,16 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: .6; }
 .lb-frame.dragging { transition: none; }
 .lb-counter { position: fixed; top: 2.1rem; left: 0; right: 0; margin: 0; text-align: center; color: rgba(255,255,255,.8); font: 600 .9rem var(--sans); letter-spacing: .08em; pointer-events: none; }
 @media (max-width: 600px) { .lightbox button.lb-prev, .lightbox button.lb-next { display: none; } }
+
+/* Strip photo expands in place */
+.strip img { cursor: zoom-in; }
+.zoom { position: fixed; inset: 0; z-index: 90; }
+.zoom[hidden] { display: none; }
+.zoom-bg { position: absolute; inset: 0; background: rgba(30,18,12,.82); backdrop-filter: blur(6px); opacity: 0; transition: opacity .35s ease; }
+.zoom.open .zoom-bg { opacity: 1; }
+.zoom-img { position: fixed; margin: 0; object-fit: cover; border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.45); transition: left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), width .42s cubic-bezier(.2,.8,.2,1), height .42s cubic-bezier(.2,.8,.2,1), border-radius .42s; will-change: left, top, width, height; }
+.zoom-close { position: fixed; top: 1.2rem; right: 1.2rem; z-index: 2; width: 50px; height: 50px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; cursor: pointer; opacity: 0; transition: opacity .3s; }
+.zoom.open .zoom-close { opacity: 1; }
+.zoom-close svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.zoom-close:focus-visible { outline: 3px solid var(--blush); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .zoom-img, .zoom-bg { transition: none; } }
