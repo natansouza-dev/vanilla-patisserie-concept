@@ -1,22 +1,18 @@
-# Vanilla Patisserie - website redesign concept
+# Vanilla Patisserie — concept redesign
 
-A redesign proposal for Vanilla Patisserie, a patisserie at 1 Vale Parade, London SW15.
+A concept website for Vanilla Patisserie (Roehampton, London), built as a proposal by Natan Souza. **Not the official website.**
 
-This is a **concept** made by Natan Souza as a proposal to the business. It is not the official website, and it is marked `noindex` so it never appears in search results.
+Live preview: https://natansouza-dev.github.io/vanilla-patisserie-concept/
 
-## What's new compared to the current site
-
-- Clear story of what the shop sells: baklava, cakes, pralines, nuts and dried fruits
-- Interactive **gift box builder**: choose a box size, add sweets and send the order by email
-- **Cake quote form** for birthdays, weddings and corporate orders, with validation
-- All contact details in one place, with one clear shop number, map and Instagram
-- Fast, mobile-first, accessible (keyboard, focus states, reduced motion)
-- No placeholder text, broken links or "Lorem ipsum"
+## What it shows
+- Photo-led hero and creations grid using the shop's own Instagram photos (lightly retouched: sharpening, contrast and colour).
+- Dessert tables section for birthdays, showers and events.
+- Interactive gift box builder (6, 9 or 12 pieces) that sends the selection by email.
+- Gallery with an accessible lightbox (keyboard, arrows, Esc).
+- Order form with validation, map and contact details.
 
 ## Tech
+Plain HTML, CSS and JavaScript. No build step, mobile-first, accessible (skip link, focus styles, reduced motion), `noindex` because it is a proposal.
 
-HTML, CSS and JavaScript. No build step.
-
----
-
-Designed and built by [Natan Souza](https://github.com/natansouza-dev) - work.natansouza@gmail.com
+## Credits
+Photos belong to Vanilla Patisserie and are used only for this proposal.

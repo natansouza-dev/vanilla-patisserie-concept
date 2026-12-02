@@ -1,6 +1,7 @@
-// Vanilla Patisserie concept - small, dependency-free interactions.
+// Vanilla Patisserie concept - dependency-free interactions.
 (() => {
   const SHOP_EMAIL = "info@vanillafood.co.uk";
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Mobile menu
   const toggle = document.querySelector(".nav-toggle");
@@ -20,93 +21,123 @@
   }), { threshold: 0.12 });
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-  // ---- Gift box builder ----------------------------------------------------
+  // Hero collage follows the mouse a little (desktop only)
+  const collage = document.querySelector(".hero-collage");
+  if (collage && !reduceMotion && matchMedia("(pointer: fine)").matches) {
+    const layers = [[".ph-main", 10], [".ph-a", -18], [".ph-b", 22]];
+    collage.closest(".hero").addEventListener("mousemove", (e) => {
+      const x = e.clientX / innerWidth - 0.5;
+      const y = e.clientY / innerHeight - 0.5;
+      layers.forEach(([sel, depth]) => {
+        const el = collage.querySelector(sel);
+        const base = sel === ".ph-a" ? "rotate(-5deg)" : sel === ".ph-b" ? "rotate(4deg)" : "";
+        el.style.transform = `translate(${x * depth}px, ${y * depth}px) ${base}`;
+      });
+    });
+  }
+
+  // Creation tiles preselect the order form
+  document.querySelectorAll(".tile").forEach((tile) => tile.addEventListener("click", () => {
+    const select = document.getElementById("o-what");
+    const match = [...select.options].find((o) => o.text.toLowerCase().includes(tile.dataset.occasion.toLowerCase().slice(0, 6)));
+    if (match) select.value = match.value || match.text;
+  }));
+
+  // ---- Gift box ------------------------------------------------------------
   const box = document.getElementById("box");
   const countEl = document.getElementById("box-count");
   const listEl = document.getElementById("box-list");
   const sendBtn = document.getElementById("box-send");
   let size = 6;
-  let pieces = []; // [{ item, color }]
+  let pieces = [];
 
   const render = () => {
-    box.style.setProperty("--cols", size === 6 ? 3 : size === 12 ? 4 : 5);
+    box.style.setProperty("--cols", size === 12 ? 4 : 3);
     box.innerHTML = "";
     for (let i = 0; i < size; i++) {
       const slot = document.createElement("div");
       slot.className = "slot";
-      if (pieces[i]) {
-        const p = document.createElement("span");
-        p.className = "piece";
-        p.style.setProperty("--c", pieces[i].color);
-        p.title = pieces[i].item;
-        slot.appendChild(p);
+      const p = pieces[i];
+      if (p) {
+        const piece = document.createElement("div");
+        piece.className = "piece";
+        piece.style.backgroundImage = `url(${p.img})`;
+        piece.style.backgroundPosition = p.pos;
+        piece.title = p.item;
+        slot.appendChild(piece);
       }
       box.appendChild(slot);
     }
-    countEl.textContent = `${pieces.length} of ${size} pieces`;
-
+    countEl.textContent = pieces.length === size ? `Your box is full: ${size} of ${size}` : `${pieces.length} of ${size}`;
     const counts = pieces.reduce((acc, { item }) => ((acc[item] = (acc[item] || 0) + 1), acc), {});
     listEl.innerHTML = Object.entries(counts).map(([item, n]) => `<li>${n} &times; ${item}</li>`).join("");
-
-    const ready = pieces.length > 0;
-    sendBtn.setAttribute("aria-disabled", String(!ready));
-    const body = `Hello Vanilla Patisserie,\n\nI'd like to order a gift box (${size} pieces):\n` +
+    sendBtn.setAttribute("aria-disabled", String(!pieces.length));
+    const body = `Hello Vanilla Patisserie,\n\nI'd like a gift box of ${size} pieces:\n` +
       Object.entries(counts).map(([item, n]) => `- ${n} x ${item}`).join("\n") +
-      `\n\nPlease let me know the price and when I can collect it.\n\nThank you!`;
-    sendBtn.href = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent("Gift box order")}&body=${encodeURIComponent(body)}`;
+      "\n\nCould you let me know the price and when I can collect it?\n\nThank you!";
+    sendBtn.href = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent("Gift box request")}&body=${encodeURIComponent(body)}`;
   };
-
   document.querySelectorAll('input[name="size"]').forEach((r) => r.addEventListener("change", () => {
-    size = Number(r.value);
-    pieces = pieces.slice(0, size);
-    render();
+    size = Number(r.value); pieces = pieces.slice(0, size); render();
   }));
-
   document.getElementById("picker").addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    if (pieces.length >= size) {
-      countEl.textContent = `Your box is full (${size} pieces). Choose a bigger box or clear it.`;
-      return;
-    }
-    pieces.push({ item: btn.dataset.item, color: btn.dataset.color });
+    const b = e.target.closest("button");
+    if (!b || pieces.length >= size) return;
+    pieces.push({ item: b.dataset.item, img: b.dataset.img, pos: b.dataset.pos });
     render();
   });
-
   document.getElementById("box-clear").addEventListener("click", () => { pieces = []; render(); });
   render();
 
-  // ---- Cake quote form -----------------------------------------------------
-  const form = document.getElementById("cake-form");
-  const today = new Date();
-  const minDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2);
-  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  form.date.min = iso(minDate);
+  // ---- Lightbox ------------------------------------------------------------
+  const dlg = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lb-img");
+  const lbCap = document.getElementById("lb-caption");
+  const items = [...document.querySelectorAll(".m-item img")];
+  let current = 0;
+  const show = (i) => {
+    current = (i + items.length) % items.length;
+    lbImg.src = items[current].src;
+    lbImg.alt = items[current].alt;
+    lbCap.textContent = items[current].alt;
+  };
+  items.forEach((img, i) => img.parentElement.addEventListener("click", () => { show(i); dlg.showModal(); }));
+  dlg.querySelector(".lb-close").addEventListener("click", () => dlg.close());
+  dlg.querySelector(".lb-prev").addEventListener("click", () => show(current - 1));
+  dlg.querySelector(".lb-next").addEventListener("click", () => show(current + 1));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") show(current + 1);
+    if (e.key === "ArrowLeft") show(current - 1);
+  });
 
+  // ---- Order form ----------------------------------------------------------
+  const form = document.getElementById("order-form");
+  const t = new Date();
+  const min = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 2);
+  form.date.min = `${min.getFullYear()}-${String(min.getMonth() + 1).padStart(2, "0")}-${String(min.getDate()).padStart(2, "0")}`;
   const rules = {
     name: (v) => (v.trim().length >= 2 ? "" : "Please tell us your name."),
     phone: (v) => (v.replace(/\D/g, "").length >= 10 ? "" : "Please add a phone number."),
+    what: (v) => (v ? "" : "Please choose what you'd like."),
     date: (v) => (!v ? "Please choose a date." : v < form.date.min ? "We need at least 2 days' notice." : ""),
-    people: (v) => (v >= 2 && v <= 300 ? "" : "Between 2 and 300 people."),
-    occasion: (v) => (v ? "" : "Please choose an occasion."),
+    guests: (v) => (v >= 1 && v <= 500 ? "" : "Between 1 and 500 guests."),
   };
-  const check = (name) => {
-    const el = form.elements[name];
-    const msg = rules[name](el.value);
+  const check = (n) => {
+    const el = form.elements[n];
+    const msg = rules[n](el.value);
     el.setAttribute("aria-invalid", msg ? "true" : "false");
     el.closest(".field").querySelector(".error").textContent = msg;
     return !msg;
   };
   Object.keys(rules).forEach((n) => form.elements[n].addEventListener("blur", () => check(n)));
-
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const ok = Object.keys(rules).map(check).every(Boolean);
-    if (!ok) { form.querySelector('[aria-invalid="true"]').focus(); return; }
+    if (!Object.keys(rules).map(check).every(Boolean)) { form.querySelector('[aria-invalid="true"]').focus(); return; }
     const f = form.elements;
-    const body = `Name: ${f.name.value}\nPhone: ${f.phone.value}\nDate: ${f.date.value}\nPeople: ${f.people.value}\nOccasion: ${f.occasion.value}\n\n${f.notes.value}`;
-    const success = form.querySelector(".form-success");
-    success.innerHTML = `Thank you, ${f.name.value.trim().split(" ")[0]}! <a href="mailto:${SHOP_EMAIL}?subject=${encodeURIComponent("Cake quote request")}&body=${encodeURIComponent(body)}">Click here to send your request</a> and we'll reply with ideas and a quote.`;
-    success.hidden = false;
+    const body = `Name: ${f.name.value}\nPhone: ${f.phone.value}\nOrder: ${f.what.value}\nDate: ${f.date.value}\nGuests: ${f.guests.value}\n\n${f.notes.value}`;
+    const ok = form.querySelector(".form-success");
+    ok.innerHTML = `Thank you, ${f.name.value.trim().split(" ")[0]}! <a href="mailto:${SHOP_EMAIL}?subject=${encodeURIComponent(f.what.value + " request")}&body=${encodeURIComponent(body)}">Tap here to send your request</a> and we'll reply with ideas and a price.`;
+    ok.hidden = false;
   });
 })();
