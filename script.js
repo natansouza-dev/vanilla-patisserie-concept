@@ -1,4 +1,4 @@
-// Vanilla Patisserie concept - dependency-free interactions.
+// Vanilla Patisseries concept - dependency-free interactions.
 (() => {
   const SHOP_EMAIL = "info@vanillafood.co.uk";
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -249,7 +249,7 @@
     if (!inspoImg.src.endsWith(`${pick[0]}.jpg`)) { inspoImg.src = `img/sm/${pick[0]}.jpg`; }
     inspoText.textContent = pick[1];
 
-    const body = `Hello Vanilla Patisserie,\n\nI'd like to order this cake:\n- Size: ${tierTxt} (${dForm.querySelector('input[name="tiers"]:checked').parentElement.textContent.split("·")[1].replace("people","").trim()} people)\n- Sponge: ${st.sponge}\n- Filling: ${st.filling}\n- Finish: ${st.finish}\n- Drip: ${st.drip}\n- Topping: ${st.topping}` +
+    const body = `Hello Vanilla Patisseries,\n\nI'd like to order this cake:\n- Size: ${tierTxt} (${dForm.querySelector('input[name="tiers"]:checked').parentElement.textContent.split("·")[1].replace("people","").trim()} people)\n- Sponge: ${st.sponge}\n- Filling: ${st.filling}\n- Finish: ${st.finish}\n- Drip: ${st.drip}\n- Topping: ${st.topping}` +
       (msg ? `\n- Message: "${msg}"` : "") + "\n\nDate needed: \nCould you let me know the price?\n\nThank you!";
     sendDesign.href = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent("Custom cake design")}&body=${encodeURIComponent(body)}`;
     prev = st;
