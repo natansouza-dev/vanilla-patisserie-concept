@@ -283,7 +283,48 @@
   dlg.querySelector(".lb-close").addEventListener("click", () => dlg.close());
   dlg.querySelector(".lb-prev").addEventListener("click", () => show(current - 1));
   dlg.querySelector(".lb-next").addEventListener("click", () => show(current + 1));
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  // Click outside the photo closes on desktop; on touch screens only the X closes,
+  // so a tap beside the photo during a swipe never shuts the viewer by accident.
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  dlg.addEventListener("click", (e) => { if (e.target === dlg && !coarse) dlg.close(); });
+  const counter = document.getElementById("lb-counter");
+  const frame = dlg.querySelector(".lb-frame");
+  new MutationObserver(() => { counter.textContent = `${current + 1} / ${items.length}`; }).observe(lbImg, { attributes: true, attributeFilter: ["src"] });
+  // Swipe left/right to move through every photo (loops from last back to first)
+  let sx = 0, sy = 0, dx = 0, swiping = false;
+  dlg.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1 || e.target.closest(".lb-close, .lb-like")) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; swiping = true;
+    frame.classList.add("dragging");
+  }, { passive: true });
+  dlg.addEventListener("touchmove", (e) => {
+    if (!swiping) return;
+    dx = e.touches[0].clientX - sx;
+    const dy = e.touches[0].clientY - sy;
+    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) return;
+    frame.style.transform = `translateX(${dx}px)`;
+    frame.style.opacity = String(1 - Math.min(0.5, Math.abs(dx) / 600));
+  }, { passive: true });
+  dlg.addEventListener("touchend", () => {
+    if (!swiping) return;
+    swiping = false;
+    frame.classList.remove("dragging");
+    if (Math.abs(dx) > 50) {
+      const dir = dx < 0 ? 1 : -1;
+      frame.style.transform = `translateX(${dir * -40}vw)`; frame.style.opacity = "0";
+      setTimeout(() => {
+        show(current + dir);
+        frame.classList.add("dragging");
+        frame.style.transform = `translateX(${dir * 40}vw)`;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          frame.classList.remove("dragging");
+          frame.style.transform = ""; frame.style.opacity = "";
+        }));
+      }, 180);
+    } else {
+      frame.style.transform = ""; frame.style.opacity = "";
+    }
+  });
   dlg.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") show(current + 1);
     if (e.key === "ArrowLeft") show(current - 1);

@@ -349,8 +349,8 @@
   </main>
 
   <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
-    <button class="lb-close" aria-label="Close">&times;</button>
-    <button class="lb-prev" aria-label="Previous photo">&#8249;</button>
+    <button class="lb-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="lb-prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="lb-frame">
       <img id="lb-img" alt="">
       <button type="button" class="lb-like" id="lb-like" aria-pressed="false" aria-label="Love this photo">
@@ -359,8 +359,9 @@
       </button>
       <span class="lb-burst" id="lb-burst" aria-hidden="true"></span>
     </div>
-    <button class="lb-next" aria-label="Next photo">&#8250;</button>
+    <button class="lb-next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <p id="lb-caption"></p>
+    <p class="lb-counter" id="lb-counter" aria-live="polite"></p>
   </dialog>
 
   <script src="script.js"></script>

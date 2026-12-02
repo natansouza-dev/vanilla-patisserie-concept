@@ -316,3 +316,16 @@ address { font: normal 400 1.6rem/1.3 var(--serif); margin-bottom: 1.5rem; }
 @keyframes bigHeart { 0% { transform: scale(.2); opacity: 0; } 30% { transform: scale(1.1); opacity: .95; } 100% { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lb-like.pop svg, .lb-burst.show::after { animation: none; opacity: 0; } }
 .lb-close, .lb-prev, .lb-next { z-index: 3; }
+
+/* Date input on iOS: stop the native control from growing past its field */
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 3.3rem; line-height: 1.3; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: .6; }
+
+/* Photo viewer: centred icons, swipe and counter */
+.lightbox button.lb-close, .lightbox button.lb-prev, .lightbox button.lb-next { display: grid; place-items: center; padding: 0; line-height: 0; }
+.lightbox .lb-close svg, .lightbox .lb-prev svg, .lightbox .lb-next svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lb-frame { touch-action: pan-y; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s; }
+.lb-frame.dragging { transition: none; }
+.lb-counter { position: fixed; top: 2.1rem; left: 0; right: 0; margin: 0; text-align: center; color: rgba(255,255,255,.8); font: 600 .9rem var(--sans); letter-spacing: .08em; pointer-events: none; }
+@media (max-width: 600px) { .lightbox button.lb-prev, .lightbox button.lb-next { display: none; } }
