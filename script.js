@@ -244,6 +244,7 @@
   const FAV_KEY = "vanilla-favourites";
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
   let favs = [];
+  let toggleLove = () => {}; // set in the likes block below: one action for every heart
   try { favs = JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { favs = []; }
   const favPill = document.getElementById("fav-pill");
   const favPanel = document.getElementById("fav-panel");
@@ -260,7 +261,7 @@
       const li = document.createElement("li");
       li.innerHTML = `<img src="${f.src}" alt=""><span></span><button type="button" aria-label="Remove">&times;</button>`;
       li.querySelector("span").textContent = f.alt;
-      li.querySelector("button").addEventListener("click", () => { favs.splice(i, 1); saveFavs(); renderFavs(); });
+      li.querySelector("button").addEventListener("click", () => toggleLove(f.src, f.alt));
       favList.appendChild(li);
     });
     const body = "Hello Vanilla Patisserie,\n\nI saw these on your website and I'm interested:\n" +
@@ -280,10 +281,8 @@
     btn.setAttribute("aria-label", `Save ${img.alt} to favourites`);
     btn.innerHTML = HEART;
     btn.addEventListener("click", () => {
-      const at = favs.findIndex((f) => f.src === src);
-      if (at > -1) favs.splice(at, 1); else favs.push({ src, alt: img.alt });
       btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
-      saveFavs(); renderFavs();
+      toggleLove(src, img.alt);
     });
     wrap.appendChild(btn);
     hearts.push({ btn, src });
@@ -336,17 +335,42 @@
     lbCount.textContent = n;
     lbLike.setAttribute("aria-label", `${liked ? "Unlike" : "Love"} this photo, ${n} ${n === 1 ? "like" : "likes"}`);
   };
+  toggleLove = (src, alt) => {
+    const liked = likeStore.toggle(src);
+    const at = favs.findIndex((f) => f.src === src);
+    if (liked && at === -1) favs.push({ src, alt });
+    if (!liked && at > -1) favs.splice(at, 1);
+    saveFavs();
+    renderFavs();
+    if (dlg.open) syncLike();
+    return liked;
+  };
+  const clearBurst = () => lbBurst.classList.remove("show");
+  lbBurst.addEventListener("animationend", clearBurst);
   const doLike = () => {
-    const liked = likeStore.toggle(items[current].getAttribute("src"));
+    const img = items[current];
+    const liked = toggleLove(img.getAttribute("src"), img.alt);
     lbLike.classList.remove("pop"); void lbLike.offsetWidth; lbLike.classList.add("pop");
-    if (liked) { lbBurst.classList.remove("show"); void lbBurst.offsetWidth; lbBurst.classList.add("show"); }
-    syncLike();
+    clearBurst();
+    if (liked && !reduceMotion) { void lbBurst.offsetWidth; lbBurst.classList.add("show"); }
   };
   lbLike.addEventListener("click", doLike);
   // Double-click on the photo also likes it, like on social apps
   lbImg.addEventListener("dblclick", () => { if (!likeStore.mine.has(items[current].getAttribute("src"))) doLike(); });
-  new MutationObserver(syncLike).observe(lbImg, { attributes: true, attributeFilter: ["src"] });
-  likeStore.load().then(() => { if (dlg.open) syncLike(); });
+  new MutationObserver(() => { clearBurst(); syncLike(); }).observe(lbImg, { attributes: true, attributeFilter: ["src"] });
+  dlg.addEventListener("close", clearBurst);
+  likeStore.load().then(() => {
+    // Saved favourites and likes are the same thing: keep both lists in step
+    favs.forEach(({ src }) => { if (!likeStore.mine.has(src)) { likeStore.mine.add(src); likeStore.counts[src] = (likeStore.counts[src] || 0) + 1; } });
+    [...likeStore.mine].forEach((src) => {
+      if (!favs.some((f) => f.src === src)) {
+        const img = items.find((i) => i.getAttribute("src") === src);
+        if (img) favs.push({ src, alt: img.alt }); else likeStore.mine.delete(src);
+      }
+    });
+    likeStore.save(); saveFavs(); renderFavs();
+    if (dlg.open) syncLike();
+  });
 
   // ---- Order form ----------------------------------------------------------
   const form = document.getElementById("order-form");
