@@ -105,12 +105,12 @@
         <h2>Pick your <em>favourite.</em> <br>Or try them all.</h2>
       </div>
       <div class="grid">
-        <a class="tile reveal" href="#order" data-occasion="Celebration cakes"><img src="img/oreo-drip-cake.jpg" alt="Cake with chocolate drip, Oreos and fresh berries" loading="lazy"><span class="tile-label"><b>Celebration cakes</b><small>Made to order</small></span></a>
-        <a class="tile reveal" href="#order" data-occasion="Baklava"><img src="img/pistachio-baklava.jpg" alt="Pistachio baklava being cut into squares" loading="lazy"><span class="tile-label"><b>Baklava</b><small>Turkish and Arabic</small></span></a>
-        <a class="tile reveal" href="#order" data-occasion="Cake slices"><img src="img/berry-slices.jpg" alt="Cream cake slices topped with strawberries and blackberries" loading="lazy"><span class="tile-label"><b>Cake slices</b><small>Fresh in the counter</small></span></a>
-        <a class="tile reveal" href="#order" data-occasion="Rolls and pastries"><img src="img/cream-rolls.jpg" alt="Coconut, caramel and cream rolls in the display" loading="lazy"><span class="tile-label"><b>Rolls and pastries</b><small>Sold by the kilo</small></span></a>
-        <a class="tile reveal" href="#order" data-occasion="Kids' cakes"><img src="img/unicorn-cake.jpg" alt="Rainbow unicorn birthday cake" loading="lazy"><span class="tile-label"><b>Kids' cakes</b><small>Themes they will love</small></span></a>
-        <a class="tile reveal" href="#order" data-occasion="Nuts and dried fruit"><img src="img/nuts-dried-fruit.jpg" alt="Almonds, cashews, walnuts and dried fruit on a wooden board" loading="lazy"><span class="tile-label"><b>Nuts and dried fruit</b><small>Gift trays too</small></span></a>
+        <a class="tile reveal" href="#order" data-occasion="Celebration cakes" data-desc="Birthdays, weddings and every big day. Tell us the size, flavours and finish, and we make it for you."><img src="img/oreo-drip-cake.jpg" alt="Cake with chocolate drip, Oreos and fresh berries" loading="lazy"><span class="tile-label"><b>Celebration cakes</b><small>Made to order</small></span></a>
+        <a class="tile reveal" href="#order" data-occasion="Baklava" data-desc="Turkish and Arabic baklava, layered with nuts and syrup. Pick a few pieces or a full tray to share."><img src="img/pistachio-baklava.jpg" alt="Pistachio baklava being cut into squares" loading="lazy"><span class="tile-label"><b>Baklava</b><small>Turkish and Arabic</small></span></a>
+        <a class="tile reveal" href="#order" data-occasion="Cake slices" data-desc="Fresh cream slices with fruit in the counter every day. Perfect with a coffee or as a small treat."><img src="img/berry-slices.jpg" alt="Cream cake slices topped with strawberries and blackberries" loading="lazy"><span class="tile-label"><b>Cake slices</b><small>Fresh in the counter</small></span></a>
+        <a class="tile reveal" href="#order" data-occasion="Rolls and pastries" data-desc="Cream, coconut and caramel rolls and many more pastries, sold by the kilo so you can mix your favourites."><img src="img/cream-rolls.jpg" alt="Coconut, caramel and cream rolls in the display" loading="lazy"><span class="tile-label"><b>Rolls and pastries</b><small>Sold by the kilo</small></span></a>
+        <a class="tile reveal" href="#order" data-occasion="Kids' cakes" data-desc="Unicorns, rainbows and their favourite themes. Colourful cakes made to put a smile on their face."><img src="img/unicorn-cake.jpg" alt="Rainbow unicorn birthday cake" loading="lazy"><span class="tile-label"><b>Kids' cakes</b><small>Themes they will love</small></span></a>
+        <a class="tile reveal" href="#order" data-occasion="Nuts and dried fruit" data-desc="Pistachios, almonds, cashews and dried fruit, sold loose or in gift trays for every celebration."><img src="img/nuts-dried-fruit.jpg" alt="Almonds, cashews, walnuts and dried fruit on a wooden board" loading="lazy"><span class="tile-label"><b>Nuts and dried fruit</b><small>Gift trays too</small></span></a>
       </div>
     </section>
 
@@ -367,6 +367,12 @@
   <!-- Tap-to-expand view for the photo strip -->
   <div class="zoom" id="zoom" hidden>
     <div class="zoom-bg"></div>
+  <div class="zoom-info" id="zoom-info" hidden>
+    <h3 class="zoom-title"></h3>
+    <p class="zoom-sub"></p>
+    <p class="zoom-desc"></p>
+    <a class="btn zoom-cta" href="#order">Order this</a>
+  </div>
     <button type="button" class="zoom-close" aria-label="Close photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 

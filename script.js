@@ -11,9 +11,15 @@
     toggle.setAttribute("aria-expanded", String(!open));
     links.classList.toggle("open", !open);
   });
-  links.addEventListener("click", (e) => {
-    if (e.target.closest("a")) { toggle.setAttribute("aria-expanded", "false"); links.classList.remove("open"); }
-  });
+  const closeMenu = () => { toggle.setAttribute("aria-expanded", "false"); links.classList.remove("open"); };
+  links.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
+  // Tapping anywhere outside the open menu closes it (and does nothing else)
+  document.addEventListener("click", (e) => {
+    if (!links.classList.contains("open") || links.contains(e.target) || toggle.contains(e.target)) return;
+    e.preventDefault(); e.stopPropagation();
+    closeMenu();
+  }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && links.classList.contains("open")) { closeMenu(); toggle.focus(); } });
 
   // Reveal on scroll
   const io = new IntersectionObserver((entries) => entries.forEach((en) => {
@@ -102,16 +108,36 @@
     const closeBtn = zoom.querySelector(".zoom-close");
     let source = null, clone = null, closing = false;
     const place = (r) => Object.assign(clone.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const info = document.getElementById("zoom-info");
+    let withInfo = false;
     const target = () => {
+      if (withInfo) {
+        // Card layout: photo on top, details underneath, centred as one block
+        const w = Math.min(window.innerWidth * 0.92, 440);
+        const infoH = info.offsetHeight;
+        const h = Math.max(160, Math.min(w * 0.9, window.innerHeight - infoH - 96));
+        const top = Math.max(80, (window.innerHeight - h - infoH) / 2);
+        const left = (window.innerWidth - w) / 2;
+        Object.assign(info.style, { left: `${left}px`, top: `${top + h}px`, width: `${w}px` });
+        return { left, top, width: w, height: h };
+      }
       const iw = source.naturalWidth || 4, ih = source.naturalHeight || 5;
       const maxW = window.innerWidth * 0.92, maxH = window.innerHeight * 0.78;
       const k = Math.min(maxW / iw, maxH / ih);
       const w = iw * k, h = ih * k;
       return { left: (window.innerWidth - w) / 2, top: (window.innerHeight - h) / 2, width: w, height: h };
     };
-    const open = (img) => {
+    const open = (img, details) => {
       if (clone) return;
       source = img;
+      withInfo = !!details;
+      zoom.classList.toggle("has-info", withInfo);
+      info.hidden = !withInfo;
+      if (withInfo) {
+        info.querySelector(".zoom-title").textContent = details.title;
+        info.querySelector(".zoom-sub").textContent = details.sub;
+        info.querySelector(".zoom-desc").textContent = details.desc;
+      }
       window.__stripPause && window.__stripPause(true);
       clone = document.createElement("img");
       clone.className = "zoom-img";
@@ -127,7 +153,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => {
         zoom.classList.add("open");
         place(target());
-        clone.style.borderRadius = "22px";
+        clone.style.borderRadius = withInfo ? "22px 22px 0 0" : "22px";
       }));
       closeBtn.focus({ preventScroll: true });
       document.addEventListener("keydown", onKey);
@@ -137,11 +163,12 @@
       closing = true;
       zoom.classList.remove("open");
       place(source.getBoundingClientRect());
-      clone.style.borderRadius = "18px";
+      clone.style.borderRadius = getComputedStyle(source.closest(".tile") || source).borderRadius || "18px";
       const done = () => {
         source.style.visibility = "";
         clone.remove(); clone = null; closing = false;
         zoom.hidden = true;
+        info.hidden = true;
         window.__stripPause && window.__stripPause(false);
       };
       if (reduceMotion) done(); else setTimeout(done, 430);
@@ -149,7 +176,32 @@
     };
     const onKey = (e) => { if (e.key === "Escape") close(); };
     strip.addEventListener("click", (e) => { const img = e.target.closest("img"); if (img) open(img); });
-    zoom.addEventListener("click", (e) => { if (e.target !== clone) close(); });
+    // "Our sweets" cards open the same way, with their details underneath
+    document.querySelectorAll(".tile").forEach((tile) => tile.addEventListener("click", (e) => {
+      e.preventDefault();
+      open(tile.querySelector("img"), {
+        title: tile.querySelector(".tile-label b").textContent,
+        sub: tile.querySelector(".tile-label small").textContent,
+        desc: tile.dataset.desc || "",
+      });
+    }));
+    // "Order this" closes the card, then goes to the order form
+    info.querySelector(".zoom-cta").addEventListener("click", (e) => {
+      e.preventDefault();
+      close();
+      // Photos load lazily while scrolling and push the form down, so re-aim until it settles
+      const form = document.getElementById("order");
+      let tries = 0, last = null;
+      const aim = () => {
+        const top = Math.round(form.getBoundingClientRect().top);
+        if (top === last || tries++ > 6) return;
+        last = top;
+        form.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+        setTimeout(aim, 700);
+      };
+      setTimeout(aim, 300);
+    });
+    zoom.addEventListener("click", (e) => { if (e.target !== clone && !info.contains(e.target)) close(); });
     closeBtn.addEventListener("click", close);
     window.addEventListener("resize", () => { if (clone && !closing) place(target()); });
   })();
